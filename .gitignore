@@ -17,5 +17,9 @@ __pycache__/
 # virtualenv
 /venv/
 
+# uv
+/.venv/
+uv.lock
+
 # mypy
 .mypy_cache
