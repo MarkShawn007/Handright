@@ -393,18 +393,20 @@ def _compute_primary_direction(
 def _draw_point(
         bitmap, x: int, y: int, thickness: int, fill, width: int, height: int
 ) -> None:
-    """Draw a point with optional thickness as a filled diamond."""
+    """Draw a point with optional thickness as a filled circle."""
     if thickness <= 0:
         if 0 <= x < width and 0 <= y < height:
             bitmap[x, y] = fill
         return
 
+    r2 = thickness * thickness
     for ddx in range(-thickness, thickness + 1):
         px = x + ddx
         if px < 0 or px >= width:
             continue
-        remain = thickness - abs(ddx)
-        for ddy in range(-remain, remain + 1):
+        ddx2 = ddx * ddx
+        max_ddy = int(math.sqrt(r2 - ddx2))
+        for ddy in range(-max_ddy, max_ddy + 1):
             py = y + ddy
             if 0 <= py < height:
                 bitmap[px, py] = fill

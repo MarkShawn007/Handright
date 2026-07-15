@@ -1,6 +1,6 @@
 [project]
 name = "Handright"
-version = "8.2.0"
+version = "8.3.0"
 description = "A lightweight Python library for simulating Chinese handwriting"
 license = {text = "BSD-3-Clause"}
 authors = [{name = "Chenghui Li (Gsllchb)", email = "Gsllchb@qq.com"}]

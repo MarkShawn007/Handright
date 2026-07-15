@@ -1,6 +1,13 @@
 # Release Notes
 以下**粗体部分**标注不后向兼容的改动。
 
+## v8.3.0 (2026-7-15)
+* 新增 `Template` 参数 `perturb_stretch_sigma`：沿笔画主方向（PCA 第一主成分）做各向异性拉伸扰动，模拟运笔时笔画的自然拉长/压缩。
+* 新增 `Template` 参数 `perturb_thickness_sigma`：每个笔画粗细的高斯扰动强度（像素），模拟运笔轻重变化。
+* 新增 `Template` 参数 `stroke_width`：所有笔画的基准粗细（像素），设为正值可整体加粗笔迹。
+* 加粗笔迹的填充形状由菱形改为正圆形，边缘更圆滑自然。
+* 项目迁移至 `uv` 管理依赖，新增 `pyproject.toml`，移除 `setup.py` / `setup.cfg` / `requirements.txt` / `MANIFEST.in`。
+
 ## v8.2.0 (2023-8-19)
 * __Drop Python3.7 support.__
 * Add Pillow10 support.

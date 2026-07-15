@@ -23,3 +23,6 @@ uv.lock
 
 # mypy
 .mypy_cache
+
+# examples output
+examples/demo_*.png
