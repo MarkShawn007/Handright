@@ -295,13 +295,26 @@ def _draw_stroke(
     dx = gauss(rand, 0, tpl.get_perturb_x_sigma())
     dy = gauss(rand, 0, tpl.get_perturb_y_sigma())
     theta = gauss(rand, 0, tpl.get_perturb_theta_sigma())
+
+    stretch_sigma = tpl.get_perturb_stretch_sigma()
+    if stretch_sigma > 0:
+        stretch_factor = gauss(rand, 1.0, stretch_sigma)
+        direction = _compute_primary_direction(stroke, center)
+    else:
+        stretch_factor = 1.0
+        direction = (1.0, 0.0)
+
+    thickness_sigma = tpl.get_perturb_thickness_sigma()
+    thickness = max(0, round(gauss(rand, tpl.get_stroke_width(), thickness_sigma)))
+
+    width, height = tpl.get_size()
+    fill = tpl.get_fill()
     for x, y in stroke:
         new_x, new_y = _rotate(center, x, y, theta)
+        new_x, new_y = _stretch(center, new_x, new_y, direction, stretch_factor)
         new_x = round(new_x + dx)
         new_y = round(new_y + dy)
-        width, height = tpl.get_size()
-        if 0 <= new_x < width and 0 <= new_y < height:
-            bitmap[new_x, new_y] = tpl.get_fill()
+        _draw_point(bitmap, new_x, new_y, thickness, fill, width, height)
 
 
 def _rotate(
@@ -316,6 +329,85 @@ def _rotate(
              - (x - center[0]) * math.sin(theta)
              + center[1])
     return new_x, new_y
+
+
+def _stretch(
+        center: Tuple[float, float],
+        x: float, y: float,
+        direction: Tuple[float, float],
+        factor: float
+) -> Tuple[float, float]:
+    """Stretch a point along a direction vector, centered at the stroke center."""
+    if factor == 1.0:
+        return x, y
+    dx = x - center[0]
+    dy = y - center[1]
+    proj = dx * direction[0] + dy * direction[1]
+    new_x = center[0] + dx + (factor - 1.0) * proj * direction[0]
+    new_y = center[1] + dy + (factor - 1.0) * proj * direction[1]
+    return new_x, new_y
+
+
+def _compute_primary_direction(
+        stroke: Sequence[Tuple[int, int]],
+        center: Tuple[float, float]
+) -> Tuple[float, float]:
+    """Compute the primary direction of a stroke using PCA.
+
+    Returns a unit vector pointing in the direction of maximum variance.
+    """
+    n = len(stroke)
+    if n < 2:
+        return (1.0, 0.0)
+
+    cov_xx = cov_xy = cov_yy = 0.0
+    for x, y in stroke:
+        dx = x - center[0]
+        dy = y - center[1]
+        cov_xx += dx * dx
+        cov_xy += dx * dy
+        cov_yy += dy * dy
+    cov_xx /= n
+    cov_xy /= n
+    cov_yy /= n
+
+    # Solve for the larger eigenvalue of the 2x2 covariance matrix
+    trace = cov_xx + cov_yy
+    det = cov_xx * cov_yy - cov_xy * cov_xy
+    discriminant = trace * trace - 4.0 * det
+    if discriminant < 0:
+        discriminant = 0.0
+    sqrt_disc = math.sqrt(discriminant)
+    lambda1 = (trace + sqrt_disc) / 2.0
+
+    # Eigenvector for lambda1: v = (cov_xy, lambda1 - cov_xx)
+    vx = cov_xy
+    vy = lambda1 - cov_xx
+
+    length = math.sqrt(vx * vx + vy * vy)
+    if length < 1e-10:
+        return (1.0, 0.0)
+    return (vx / length, vy / length)
+
+
+def _draw_point(
+        bitmap, x: int, y: int, thickness: int, fill, width: int, height: int
+) -> None:
+    """Draw a point with optional thickness as a filled diamond."""
+    if thickness <= 0:
+        if 0 <= x < width and 0 <= y < height:
+            bitmap[x, y] = fill
+        return
+
+    for ddx in range(-thickness, thickness + 1):
+        px = x + ddx
+        if px < 0 or px >= width:
+            continue
+        remain = thickness - abs(ddx)
+        for ddy in range(-remain, remain + 1):
+            py = y + ddy
+            if 0 <= py < height:
+                bitmap[px, py] = fill
 
 
 def _xy(x: int, y: int) -> int:

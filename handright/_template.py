@@ -32,6 +32,9 @@ class Template(object):
         "_perturb_x_sigma",
         "_perturb_y_sigma",
         "_perturb_theta_sigma",
+        "_perturb_stretch_sigma",
+        "_perturb_thickness_sigma",
+        "_stroke_width",
         "_features",
     )
 
@@ -46,6 +49,11 @@ class Template(object):
     _DEFAULT_END_CHARS = "，。》？；：’”】｝、！％）,.>?;:]}!%)′″℃℉"
 
     _DEFAULT_PERTURB_THETA_SIGMA = 0.07
+
+    _DEFAULT_PERTURB_STRETCH_SIGMA = 0.0
+    _DEFAULT_PERTURB_THICKNESS_SIGMA = 0.0
+
+    _DEFAULT_STROKE_WIDTH = 0
 
     _DEFAULT_FEATURES = frozenset()
 
@@ -68,6 +76,9 @@ class Template(object):
             perturb_x_sigma: Optional[float] = None,
             perturb_y_sigma: Optional[float] = None,
             perturb_theta_sigma: float = _DEFAULT_PERTURB_THETA_SIGMA,
+            perturb_stretch_sigma: float = _DEFAULT_PERTURB_STRETCH_SIGMA,
+            perturb_thickness_sigma: float = _DEFAULT_PERTURB_THICKNESS_SIGMA,
+            stroke_width: int = _DEFAULT_STROKE_WIDTH,
             features: Set = _DEFAULT_FEATURES,
     ):
         """Note that, all the Integer parameters are in pixels.
@@ -97,6 +108,15 @@ class Template(object):
         sigmas of the gauss distributions of the horizontal position, the
         vertical position and the rotation of strokes, respectively.
 
+        `perturb_stretch_sigma` is the sigma of the gauss distribution of the
+        anisotropic stretch factor along the primary direction of each stroke.
+
+        `perturb_thickness_sigma` is the sigma of the gauss distribution of the
+        stroke thickness variation (in pixels) around `stroke_width`.
+
+        `stroke_width` is the base thickness (in pixels) for all strokes. Set to
+        a positive value to make strokes uniformly thicker.
+
         **EXPERIMENT**
         Use `features` to turn on the extra features, see `handright.Feature`.
         """
@@ -117,6 +137,9 @@ class Template(object):
         self.set_perturb_x_sigma(perturb_x_sigma)
         self.set_perturb_y_sigma(perturb_y_sigma)
         self.set_perturb_theta_sigma(perturb_theta_sigma)
+        self.set_perturb_stretch_sigma(perturb_stretch_sigma)
+        self.set_perturb_thickness_sigma(perturb_thickness_sigma)
+        self.set_stroke_width(stroke_width)
         self.set_features(features)
 
     def __eq__(self, other) -> bool:
@@ -138,7 +161,10 @@ class Template(object):
                 and self._end_chars == other._end_chars
                 and self._perturb_x_sigma == other._perturb_x_sigma
                 and self._perturb_y_sigma == other._perturb_y_sigma
-                and self._perturb_theta_sigma == other._perturb_theta_sigma)
+                and self._perturb_theta_sigma == other._perturb_theta_sigma
+                and self._perturb_stretch_sigma == other._perturb_stretch_sigma
+                and self._perturb_thickness_sigma == other._perturb_thickness_sigma
+                and self._stroke_width == other._stroke_width)
 
     def set_background(self, background: PIL.Image.Image) -> None:
         self._background = background
@@ -237,6 +263,21 @@ class Template(object):
     ) -> None:
         self._perturb_theta_sigma = perturb_theta_sigma
 
+    def set_perturb_stretch_sigma(
+            self, perturb_stretch_sigma: float = _DEFAULT_PERTURB_STRETCH_SIGMA
+    ) -> None:
+        self._perturb_stretch_sigma = perturb_stretch_sigma
+
+    def set_perturb_thickness_sigma(
+            self, perturb_thickness_sigma: float = _DEFAULT_PERTURB_THICKNESS_SIGMA
+    ) -> None:
+        self._perturb_thickness_sigma = perturb_thickness_sigma
+
+    def set_stroke_width(
+            self, stroke_width: int = _DEFAULT_STROKE_WIDTH
+    ) -> None:
+        self._stroke_width = stroke_width
+
     def get_background(self) -> PIL.Image.Image:
         return self._background
 
@@ -291,6 +332,15 @@ class Template(object):
     def get_perturb_theta_sigma(self) -> float:
         return self._perturb_theta_sigma
 
+    def get_perturb_stretch_sigma(self) -> float:
+        return self._perturb_stretch_sigma
+
+    def get_perturb_thickness_sigma(self) -> float:
+        return self._perturb_thickness_sigma
+
+    def get_stroke_width(self) -> int:
+        return self._stroke_width
+
     def get_size(self) -> Tuple[int, int]:
         return self.get_background().size
 
@@ -320,7 +370,10 @@ class Template(object):
                 "end_chars={self._end_chars}, "
                 "perturb_x_sigma={self._perturb_x_sigma}, "
                 "perturb_y_sigma={self._perturb_y_sigma}, "
-                "perturb_theta_sigma={self._perturb_theta_sigma})"
+                "perturb_theta_sigma={self._perturb_theta_sigma}, "
+                "perturb_stretch_sigma={self._perturb_stretch_sigma}, "
+                "perturb_thickness_sigma={self._perturb_thickness_sigma}, "
+                "stroke_width={self._stroke_width})"
                 ).format(class_name=class_name, self=self)
 
 
