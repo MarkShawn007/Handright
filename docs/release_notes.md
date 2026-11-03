@@ -1,6 +1,28 @@
 # Release Notes
 以下**粗体部分**标注不后向兼容的改动。
 
+## v9.0.0（未发布）
+自 9.0 起由 [shoal-rat](https://github.com/shoal-rat/Handright) 继续维护（原项目 [Gsllchb/Handright](https://github.com/Gsllchb/Handright) 已归档，作者 Chenghui Li）。目标从“模拟手写字迹”扩展为生成能当作真实手写件使用的整页文档：印刷的纸、笔写的字、扫描或拍照的痕迹。8.x 的接口保留，升级说明见 [docs/migration-9.md](migration-9.md)。
+
+* __需要 Python ≥ 3.9；依赖改为 `pillow >= 9.1`、`numpy >= 1.22`、`opencv-python >= 4.5.1`、`scikit-image >= 0.18`、`augraphy >= 8.2`（Augraphy 只在选用它的效果时加载）。__
+* __默认出图效果改变：字形用笔重新描（`pen="ballpoint"`）并抗锯齿，标点用笔画出（`procedural_punctuation=True`），墨水按减色法叠加（`blend="subtractive"`）；留空的 `*_sigma` 改由 `style` 决定。同一个种子与 8.x 的结果不同。__
+* __`start_chars`、`end_chars` 的默认值扩充为完整的中英文避头尾标点。__
+* __参数检查更严格：负的 sigma、超出范围的取值报 `ValueError`，未知参数报 `TypeError`。__
+* 新增 `handright.write()`、`write_files()`、`options()`、`doctor()`：一次调用出图，默认“打印的横线纸 + 圆珠笔 + 平板扫描”；返回页面、随机种子、警告和所有生效的设置，选项错误时给出改法。
+* `Template` 新增 40 多个关键字参数：书写风格预设（`neat`、`casual`、`messy`、`rushed`、`default`）、笔（圆珠笔、中性笔、钢笔、铅笔）和墨水、格子排版与竖排、字距词距、涂改、倾斜、`persona` 个人习惯等。`background` 可省略，`font` 可以是路径或列表，`Template` 可以序列化。
+* 新的书写模型（见 `docs/dev/realism-spec.md`）：书写速度与疲劳、行倾斜与基线漂移、左边距漂移、按笔画复杂度调整字号、部件级抖动和弹性形变、同字多种写法、避头尾与行尾挤压、笔画出的标点、涂改（划掉、插入号、描改）、按真实墨水叠加。
+* 新增 `handright.paper`：13 种纸（横线本、作文纸、田字格、米字格、方格本、信纸、点阵本、英语本、康奈尔笔记……），纸纹、印刷格线、页眉字段，撕边、齿孔、活页孔、折痕。
+* 新增 `handright.effects`：16 种采集效果（平板扫描、ADF、一体机 PDF、扫描 App、手机拍照、闪光灯、夜间、聊天软件转发、复印、传真、旧文件、打印后扫描），全部为原生的 NumPy/OpenCV 物理模型，对种子确定；`handwrite()` 新增关键字参数 `effect`。
+* 新增 `handright.io`：保存 PNG/JPEG/WebP 和保持纸张尺寸的多页 PDF；JPEG 沿用采集设备的压缩质量，避免二次压缩。
+* 新增 `handright.fontfinder`：自动选用已安装的手写中文字体，`handright fonts --fetch` 下载 5 种 SIL OFL 字体；主字体缺字时自动换字体补上。
+* 新增 `handright.hand` 个人笔迹：生成带定位标记的采样纸并从照片导入；从已有手写照片切字和标注；样本审阅与删除；按字频和目标文本规划下一张采样纸；用写过的部件拼出没写过的字；标注成句的照片时顺便学习字距、词距、字号起伏、基线浮动和行距（`hand habits` 查看）。
+* 部件拼字：一个字里重复的部件（林、品、够的两个夕）取自不同的切块或样本，只有一个来源时也会变形，不会出现像素复制；`synth.report` 缺部件时给出可写的字（田、其、疒等整块部件优先），不再显示内部编号；参考字体是 `.ttc` 时保留字面序号（如 `Songti.ttc#6`）；拼字缓存上限 64 MB，常驻服务里同时保留的笔迹档案最多 4 份。
+* 个人笔迹的数字和英文字母按自身墨迹宽度排，不再按汉字的全角宽度（“2026”不会写成“2 0 2 6”）。
+* 新增命令行 `handright`（`--json` 输出、`schema`、`doctor`、`hand` 子命令）、MCP 服务 `handright mcp`（14 个工具）和本地网页界面 `handright gui`。
+* `BackgroundTooLargeError` 不再抛出（背景大小没有限制）；`Template.release_font_resource()` 废弃，调用时什么也不做。
+* 文档重写：README（中文、英文）、教程、迁移指南，以及给 AI agent 的 `AGENTS.md`、`llms.txt` 和 Claude Code 技能 `skills/handright/SKILL.md`。
+* 新增可直接运行的示例 `examples/`：`quickstart.py`、`papers_and_effects.py`、`personal_hand.py`（用测试字体扮演“替身写手”演示个人笔迹和拼字）、`template_8x.py`，以及生成 README 全部图片的 `gallery.py`（测试字体 + 《再别康桥》，可原样复现）。
+
 ## v8.2.0 (2023-8-19)
 * __Drop Python3.7 support.__
 * Add Pillow10 support.

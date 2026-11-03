@@ -8,4 +8,8 @@ class LayoutError(Error):
 
 
 class BackgroundTooLargeError(Error):
-    pass
+    """Kept for compatibility; backgrounds are no longer size-limited."""
+
+
+class MissingGlyphWarning(UserWarning):
+    """Some characters exist in none of the template's fonts."""

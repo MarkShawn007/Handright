@@ -1,0 +1,60 @@
+# Handright
+
+> Python library, CLI and MCP server that turns text into realistic Chinese handwriting pages: generated stationery (ruled, essay grid, 田字格, letter...), glyphs redrawn with a pen model, then a capture model (flatbed scan, scanner app, phone photo, photocopy, fax) so the page reads as a real handwritten document. It can also learn a user's own handwriting from photos and synthesize unwritten characters from written components. Python >= 3.9; BSD-3-Clause; continuation of Gsllchb/Handright by shoal-rat.
+
+Install: `pip install "handright @ git+https://github.com/shoal-rat/Handright.git"` (PyPI `handright` is still the old 8.2.0). No font is bundled: the best installed Chinese handwriting font is used (`HANDRIGHT_FONT` overrides); `handright fonts --fetch lxgw-wenkai` downloads a free one. `handright doctor` checks the setup.
+
+## Python
+
+```python
+from handright import write, write_files
+
+result = write("床前明月光，疑是地上霜。", paper="manuscript-400",
+               style="neat", effect="scan-app", seed=1)
+result.pages      # list of PIL images
+result.seed       # pass back as seed= to reproduce exactly
+result.warnings   # e.g. characters drawn with a fallback font
+result.save("out/", pdf=True)   # {"pages": [paths], "pdf": path, "format", "dpi"}
+
+info = write_files("正文……", out="out/", pdf=True, preview=True)  # JSON-safe dict
+```
+
+`write(text, *, font=None, font_size=None, fallback_fonts=None, paper="lined", size="A4", dpi=300, orientation="portrait", background=None, style="casual", ink="blue-black", pen="ballpoint", effect="auto", effect_strength=1.0, seed=None, layout=None, vertical=False, hand=None, persona=None, typo_rate=0.0, jobs=1, paper_options=None, effect_options=None, progress=None, **template_overrides)`
+
+- paper: lined, lined-margin, letter, grid, tianzige, mizige, manuscript-300/400/500, dotted, english, cornell, blank, none. paper_options: edge (cut, torn, perforated, punched), fold (half, tri), color (copy, cream, zuowen, recycled, newsprint), texture, line_pitch_mm, cell_mm, rule_color, rule_opacity, margin_rule, template_details.
+- style: neat, casual, messy, rushed, default. pen: ballpoint, gel, fountain, pencil, font. ink: blue-black, black-gel, black-ballpoint, blue-ballpoint, royal-blue, red-pen, red-ballpoint, green-pen, pencil, or "#rrggbb".
+- effect: auto (= print-scan on generated paper, none on a background image), print-scan, scan, scan-gray, scan-bw, adf, mfp-pdf, scan-app, scan-app-gray, scan-app-bw, phone, phone-flash, phone-night, phone-wechat, photocopy, fax, aged, clean, none. effect_options override single parameters (skew_deg, dust, jpeg_quality, show_through, back_written, desk, light, camera_pitch_deg, sheet_curl, age, toner...); list them with `handright effects --json`.
+- template_overrides: any `handright.Template` keyword (slant, word_gap, char_gap, pen_width, correction_rate, punctuation_locale, tightness, grid_fill...). `handright schema` lists all with defaults.
+- Text: "\n" breaks lines, start paragraphs with two ideographic spaces "　　", "\f" breaks pages, a line starting with 4+ blanks is a right-aligned sign-off/date, U+200B marks word boundaries.
+- Errors: `handright.api.OptionError` (bad option, has `.hint`), `SetupError` (missing font/module), `handright.LayoutError` (text does not fit).
+- Same text + seed + options + font + version = identical pages, independent of jobs. jobs=0 uses all CPUs (guard scripts with `if __name__ == "__main__":`). dpi=150 is about 2x faster than 300.
+- Vertical writing (`vertical=True`) is registered correctly only on blank/none paper or a background image.
+
+Library level (8.x compatible): `Template(background, font, line_spacing, fill, left_margin, top_margin, right_margin, bottom_margin, word_spacing, line_spacing_sigma, font_size_sigma, word_spacing_sigma, start_chars, end_chars, perturb_x_sigma, perturb_y_sigma, perturb_theta_sigma, features, *, style=..., pen=..., ...)` and `handwrite(text, template_or_templates, seed=None, mapper=map, *, effect=None)` returning an iterable of PIL images. `handright.paper.make(kind, size, dpi, seed=...)` returns a `Paper`; `paper.template(font)` gives a Template registered to its printing. `handright.effects.Effect(preset, strength, **params)(image, seed=...)` captures any image.
+
+## CLI
+
+- `handright "TEXT" -o out/` (render is the default subcommand); `-f FILE`, `-` for stdin; `--paper`, `--size`, `--style`, `--pen`, `--ink`, `--effect`, `--effect-opt K=V`, `--paper-opt K=V`, `--set K=V` (any Template parameter, JSON values), `--seed`, `--hand DIR`, `--jobs N`, `--pdf`, `--format auto|png|jpg|webp`, `--preview`.
+- `--json`: exactly one JSON object on stdout: ok, pages, pdf, page_count, format, seed, font, effect, warnings, hand_coverage, preview, settings, timing; errors `{"ok": false, "error", "hint"}`, exit code 2 usage / 1 runtime.
+- `handright schema` (every option and preset as JSON), `fonts`, `papers`, `styles`, `inks`, `pens`, `effects`, `doctor`, `gui`, `mcp`.
+
+## MCP
+
+`claude mcp add handright -- /abs/path/python -m handright mcp`. Tools: handwrite (text -> page paths, seed, warnings, preview image; detail=true adds a 100% crop), list_options, fetch_font, hand_init, hand_sheet, hand_ingest, hand_segment, hand_label, hand_review, hand_remove, hand_stats, hand_habits, hand_plan, hand_synth_report (no segment-edit tool: hand_label's labels take merge/split). Output goes to output_dir, else ./handwriting/ of the server, else ~/Documents/Handright/ (`HANDRIGHT_OUTPUT_DIR`).
+
+## Personal handwriting
+
+- Profile = a local directory (profile.json + glyphs/). Nothing is uploaded. `write(..., hand=DIR)` / `--hand DIR` writes with it; the result's hand_coverage gives hand_share (own samples), own_share (+ synthesized) and font_chars (still from the font).
+- Sheet route: `handright hand init DIR` -> `hand sheet DIR --chars auto [--target FILE] -o sheet.pdf` -> user prints at 100%, writes one character per cell, photographs flat with all four corner markers -> `hand ingest DIR photo.jpg` -> look at DIR/review/*-review.png -> `hand remove DIR '字#N'` -> `hand plan DIR [--target FILE]` -> next sheet.
+- Photo route: `hand segment photo.jpg --work-dir seg` -> read seg/contact.png (box ids L1-1, L1-2...) and compare every box with the character it should hold: a box missing a radical (假 cut to 叚, which looks like 段) or holding part of a neighbour is a bad cut -> fix with `hand segment-edit seg --merge L1-4,L1-5` / `--split L2-6=2` and read the new contact sheet -> `hand label DIR --session seg --line "L1=老王 从 学校 骑车 去 上班。"` (one char per box, spaces between words take no box; `?` skips a box; `--box L1-3=家`, `--force-line L2`) -> check seg/labelled.png. Labelling a bad cut files a wrong glyph that every later render reuses.
+- Habits: `hand label` also learns the writer's character/word/line spacing, size variation and baseline wander from lines of running text (spaces mark word boundaries; `--no-habits` skips). `hand habits DIR` shows them, `--clear` forgets them; renders with the profile use them unless the parameters are set explicitly (`hand_habits=False` turns them off).
+- Synthesis: missing characters are assembled from components of written characters; `handright.hand.synth.report(profile, chars)` (MCP hand_synth_report) says written / synthesized / fallback per character and which characters to write to unlock fallbacks.
+
+## Docs
+
+- [README (中文)](https://github.com/shoal-rat/Handright/blob/master/README.md)
+- [README (English)](https://github.com/shoal-rat/Handright/blob/master/README.en.md)
+- [Tutorial (Chinese)](https://github.com/shoal-rat/Handright/blob/master/docs/tutorial.md)
+- [Migration from 8.x](https://github.com/shoal-rat/Handright/blob/master/docs/migration-9.md)
+- [Claude Code skill](https://github.com/shoal-rat/Handright/blob/master/skills/handright/SKILL.md)
+- [Realism spec (design)](https://github.com/shoal-rat/Handright/blob/master/docs/dev/realism-spec.md)

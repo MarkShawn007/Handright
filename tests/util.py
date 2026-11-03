@@ -4,6 +4,10 @@ This module provides the essential functionality for the whole test suite.
 WARNING: Do not change the location of this file!
 """
 import os
+import subprocess
+import sys
+import threading
+from typing import Callable, List, Sequence
 
 import PIL.ImageFont
 
@@ -39,3 +43,43 @@ def get_default_font(size):
         font=abs_path("fonts/Bo Le Locust Tree Handwriting Pen Chinese Font-Simplified Chinese Fonts.ttf"),
         size=size,
     )
+
+
+def start_interpreters(code: str, stdin: bytes = b"",
+                       hash_seeds: Sequence[str] = ("1", "2"),
+                       timeout: float = 300) -> Callable[[], List[bytes]]:
+    """Start ``code`` in one new interpreter per ``PYTHONHASHSEED``, with the
+    repository importable and ``stdin`` as input. They run in the
+    background; the returned function waits for them and returns their
+    stdouts."""
+    root = os.path.dirname(abs_path())
+    procs, outputs, threads = [], [], []
+    for i, hash_seed in enumerate(hash_seeds):
+        env = dict(os.environ, PYTHONHASHSEED=hash_seed)
+        env["PYTHONPATH"] = os.pathsep.join(
+            filter(None, (root, env.get("PYTHONPATH"))))
+        proc = subprocess.Popen(
+            [sys.executable, "-c", code], cwd=root, env=env,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE)
+        procs.append(proc)
+        outputs.append(None)
+
+        def talk(proc=proc, i=i):
+            try:
+                outputs[i] = proc.communicate(stdin, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                outputs[i] = proc.communicate()
+
+        threads.append(threading.Thread(target=talk, daemon=True))
+        threads[-1].start()
+
+    def wait() -> List[bytes]:
+        for thread in threads:
+            thread.join()
+        for proc, (out, err) in zip(procs, outputs):
+            assert proc.returncode == 0, err.decode("utf-8", "replace")
+        return [out for out, _ in outputs]
+
+    return wait

@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handright"
+dynamic = ["version"]
+description = "Simulate Chinese handwriting: realistic handwritten pages, scans and photos from text"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt", "THIRD_PARTY_NOTICES.md"]
+authors = [
+    { name = "Chenghui Li (Gsllchb)" },
+    { name = "shoal-rat" },
+]
+requires-python = ">=3.9"
+keywords = ["handwriting", "chinese", "simulation", "font", "augraphy", "document", "scan"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Natural Language :: Chinese (Simplified)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Text Processing :: Fonts",
+]
+dependencies = [
+    "pillow>=9.1",
+    "numpy>=1.22",
+    # imported directly (effects, glyph analysis, handwriting photos); the
+    # same OpenCV distribution Augraphy pulls in, never -headless beside it
+    "opencv-python>=4.5.1",
+    "scikit-image>=0.18",
+    # the optional Augraphy effects (Effect(augraphy=...), preset
+    # "augraphy"); imported only when asked for
+    "augraphy>=8.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+# better word grouping (word_gap / learned writing habits)
+words = ["jieba>=0.42"]
+
+[project.scripts]
+handright = "handright.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/shoal-rat/Handright"
+Documentation = "https://github.com/shoal-rat/Handright/tree/master/docs"
+Issues = "https://github.com/shoal-rat/Handright/issues"
+Upstream = "https://github.com/Gsllchb/Handright"
+
+[tool.setuptools.dynamic]
+version = { attr = "handright.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["handright*"]
+
+[tool.setuptools.package-data]
+handright = ["gui/*.html", "gui/*.js", "gui/*.css", "py.typed", "hand/data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::handright.MissingGlyphWarning"]

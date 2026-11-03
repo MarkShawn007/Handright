@@ -1,38 +1,41 @@
 # coding: utf-8
-"""A lightweight Python library for simulating Chinese handwriting
+"""Simulate Chinese handwriting.
 
-Created by Chenghui Li (Gsllchb).
-
+Originally created by Chenghui Li (Gsllchb); continued by shoal-rat.
 Licensed under BSD 3-Clause.
 
-A minimal example:
-```
-text = "我能吞下玻璃而不伤身体。"
-template = Template(
-    background=PIL.Image.new(mode="1", size=(1024, 2048), color=1),
-    font_size=100,
-    font=PIL.ImageFont.truetype("path/to/my/font.ttf"),
-)
-images = handwrite(text, template)
-```
+A minimal example::
 
-As can be seen, Handright is built on the top of Pillow. `handwrite`, as the
-core function, implements the feature of simulating handwriting, and `Template`
-is the auxiliary parameter class. The return value of `handwrite` is an
-`Iterable` of Pillow `Image`, so the images can be shown, saved, or further
-processed.
+    from PIL import ImageFont
+    from handright import Template, handwrite
+
+    template = Template(font=ImageFont.truetype("path/to/font.ttf", 96))
+    for page in handwrite("我能吞下玻璃而不伤身体。", template):
+        page.show()
+
+``handwrite`` is the core function; ``Template`` holds the page and writing
+parameters. ``handright.write`` is a one-call helper that also picks paper,
+style and a scan effect; ``python -m handright --help`` shows the CLI.
 """
 from handright._core import handwrite
-from handright._exceptions import Error, LayoutError, BackgroundTooLargeError
-from handright._template import Template, Feature
+from handright._exceptions import (BackgroundTooLargeError, Error, LayoutError,
+                                   MissingGlyphWarning)
+from handright._template import Feature, Template
+from handright.api import WriteResult, doctor, options, write, write_files
 
-__version__ = "8.2.0"
+__version__ = "9.0.0.dev0"
 
 __all__ = (
     "handwrite",
     "Template",
     "Feature",
+    "write",
+    "write_files",
+    "options",
+    "doctor",
+    "WriteResult",
     "Error",
     "LayoutError",
-    "BackgroundTooLargeError"
+    "BackgroundTooLargeError",
+    "MissingGlyphWarning",
 )
