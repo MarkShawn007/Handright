@@ -683,7 +683,8 @@ def _shape_cuts(img: np.ndarray, axis: int,
     stroke = 255.0 * max(_stroke_width(img) or 2.0, 1.5)
     cum = np.cumsum(p) / max(float(p.sum()), 1e-9)
     # ink shares matter more when a part's shape is unknown
-    share_weight = 1.2 if all(t is not None for t in templates) else 2.0
+    # A stroke-count prior is weak evidence for the area of a radical.
+    share_weight = 0.25 if all(t is not None for t in templates) else 2.0
     cuts: List[float] = []
     start = 0.0
     # every position on a fine grid: a coarse-to-fine search misses the

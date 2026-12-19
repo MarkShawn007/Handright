@@ -74,8 +74,14 @@ def _write(lines=TEXT, pitch=1.4, tilts=(0.0,), touch=(), width=1300,
                 continue
             a, dx, dy = _glyph(ch, rng, digit_scale)
             y = base + (x - 70.0) * slope + rng.uniform(-2, 2)
+            # A narrow 1 has a large bearing. Keep the specified gap
+            # between digits independent of the next glyph's bearing.
+            if ci and ch.isdigit() and text[ci - 1].isdigit():
+                x = boxes[-1][1][2] + digit_gap * SIZE - dx
             x0, y0 = max(int(round(x + dx)), 0), int(round(y + dy))
             gh, gw = a.shape
+            if x0 + gw > ink.shape[1]:
+                ink = np.pad(ink, ((0, 0), (0, x0 + gw + 10 - ink.shape[1])))
             ink[y0:y0 + gh, x0:x0 + gw] = np.maximum(
                 ink[y0:y0 + gh, x0:x0 + gw], a)
             boxes.append((ch, [x0, y0, x0 + gw, y0 + gh]))

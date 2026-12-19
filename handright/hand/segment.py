@@ -1128,6 +1128,10 @@ def _latin_runs(units: List[_Box], stats: np.ndarray, lab: np.ndarray,
                 members.add(k + step)
                 k += step
         letters = sorted(members, key=lambda j: units[j].x0)
+        # A pair of short parts inside an ideograph can share a baseline.
+        if any(units[j].x0 < units[i].x1 - 0.15 * xh
+               for i, j in zip(letters, letters[1:])):
+            continue
         x0 = min(units[j].x0 for j in letters) - 0.2 * xh
         x1 = max(units[j].x1 for j in letters) + 0.2 * xh
         groups = {j: [units[j]] for j in letters}
@@ -1181,7 +1185,8 @@ def _digit_runs(units: List[_Box], lab: np.ndarray, char_h: float
             last = units[run[-1]]
             hs = [units[j].h for j in run]
             bs = [units[j].y1 for j in run]
-            if (u.x0 - last.x1 <= 0.5 * char_h
+            # Overlapping tall components are often radicals (柳树).
+            if (-0.02 * char_h <= u.x0 - last.x1 <= 0.5 * char_h
                     and abs(u.h - np.median(hs)) <= 0.15 * np.median(hs)
                     and abs(u.y1 - np.median(bs)) <= 0.18 * char_h):
                 run.append(k)
@@ -1192,9 +1197,14 @@ def _digit_runs(units: List[_Box], lab: np.ndarray, char_h: float
         if solid else char_h  # the ideographs around
     order = {k: n for n, k in enumerate(solid)}
     for run in runs:
+        if len(run) < 2:
+            continue
+        # A chain beginning inside a neighbour is a sequence of radicals.
+        start = order[run[0]]
+        if (len(run) >= 4 and start
+                and units[run[0]].x0 < units[solid[start - 1]].x1):
+            continue
         if len(run) < 4:
-            if len(run) < 2:
-                continue
             # the gaps to narrow pieces around (the rest of a char the
             # run may belong to): a number stands apart from those at
             # least as far as its digits from each other
@@ -1207,6 +1217,11 @@ def _digit_runs(units: List[_Box], lab: np.ndarray, char_h: float
             if not _short_number([units[j] for j in run], lab,
                                  max(char_h, tall), min(around)):
                 continue
+        if (len(run) >= 4 and len(solid) > len(run)
+                and all(units[j].h >= 0.82 * tall for j in run)
+                and any(units[b].x0 <= units[a].x1 for a, b in
+                        zip(run, run[1:]))):
+            continue
         width = float(np.median([units[j].w for j in run]))
         for j in run:
             n = int(round(units[j].w / max(width, 1.0)))
@@ -1235,11 +1250,11 @@ def _short_number(run: Sequence[_Box], lab: np.ndarray, tall: float,
     loop (0, 6, 8, 9) among them."""
     hs = [u.h for u in run]
     h = float(np.median(hs))
-    if max(hs) > 0.76 * tall or min(hs) < 0.4 * tall \
+    if max(hs) > 0.8 * tall or min(hs) < 0.4 * tall \
             or max(hs) - min(hs) > 0.15 * h:
         return False
-    if np.ptp([u.y0 for u in run]) > 0.1 * tall \
-            or np.ptp([u.y1 for u in run]) > 0.1 * tall:
+    if np.ptp([u.y0 for u in run]) > 0.14 * tall \
+            or np.ptp([u.y1 for u in run]) > 0.14 * tall:
         return False
     gaps = [b.x0 - a.x1 for a, b in zip(run[:-1], run[1:])]
     if min(gaps) < 0 or around < max(gaps) - 0.02 * tall:
@@ -1247,7 +1262,7 @@ def _short_number(run: Sequence[_Box], lab: np.ndarray, tall: float,
     ones = [u.w <= 0.3 * u.h for u in run]
     if all(ones):
         return len(run) == 2  # 11
-    return max(hs) <= 0.7 * tall or any(ones) or any(
+    return max(hs) <= 0.74 * tall or any(ones) or any(
         _has_hole(u, lab) for u in run)
 
 
@@ -1293,6 +1308,9 @@ def _trailing_mark(u: _Box, left: Optional[_Box], right: Optional[_Box],
         return False  # inside the previous character (去)
     if u.y1 >= zone.base_at(u.cx) + 0.1 * char_h and gap_r > 0:
         return True  # a comma's tail reaching below the baseline
+    if (min(gap_l, gap_r) >= 0.10 * char_h
+            and u.y1 >= zone.base_at(u.cx) - 0.08 * char_h):
+        return True
     if gap_r < gap_l - 0.05 * char_h and not hole:
         return False  # hugs the next character (心's first dot)
     if not hole and gap_l <= 0.03 * char_h and max(u.w, u.h) < 0.22 * char_h:
@@ -1374,9 +1392,9 @@ def _dp_merge(units: List[_Box], stats: np.ndarray, lab: np.ndarray,
             cost = 1.0 + 6.0 * max(0.0, width / ref - 1.0) ** 2
             cost += 5.0 * sum(max(0.0, g) for g in gaps) / char_h
             if len(seg) == 1 and not prot[i] and seg[0].h >= 0.4 * char_h \
-                    and not (seg[0].h >= 1.1 * char_h and free[i]):
-                # a radical? (a narrow char with a long stroke standing
-                # clear of both neighbours, 中, is not)
+                    and not (seg[0].h >= 1.1 * char_h and free[i]
+                             and width >= 0.25 * ref):
+                # A tall 中 can stand alone, a single upright of 川 cannot.
                 cost += 3.0 * max(0.0, 0.65 - width / ref)
             elif len(seg) == 1 and not prot[i] and \
                     max(seg[0].w, seg[0].h) < 0.3 * char_h and \
@@ -1502,6 +1520,13 @@ def _split_period(b: _Box, lab: np.ndarray, char_h: float, zone: _Zone
         top = max(hy - t - 2, 0)
         bottom = hy + hh + t + 2
         stray = right[:top].sum() + right[bottom:].sum()
+        if stray and 0 < cut < hx:
+            # Keep the previous character's tail when it overlaps the ring.
+            valley = cut + int(np.argmin(mask[:, cut:hx].sum(axis=0)))
+            if valley > cut:
+                cut = valley
+                right = mask[:, cut:]
+                stray = right[:top].sum() + right[bottom:].sum()
         if cut <= 0 or right.shape[1] > 0.45 * char_h \
                 or stray > 0.1 * max(right.sum(), 1):
             continue
@@ -1547,8 +1572,9 @@ def _segment_line(comps: List[int], stats: np.ndarray, lab: np.ndarray,
     boxes = [_comp_box(i, stats) for i in comps]
     heights = np.array([b.h for b in boxes], np.float64)
     guess = float(np.percentile(heights, 90)) if heights.size else 1.0
-    boxes = [b for b in boxes if max(b.w, b.h) >= 0.06 * guess
-             or b.area >= (0.05 * guess) ** 2]
+    # Remove isolated dust before it can form a false colon with another dot.
+    boxes = [b for b in boxes if max(b.w, b.h) >= 0.08 * guess
+             or b.area >= (0.07 * guess) ** 2]
     if not boxes:
         return [], {}
     groups = _overlap_merge(list(boxes), lab, guess,

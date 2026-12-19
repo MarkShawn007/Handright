@@ -716,6 +716,17 @@ def _cell_shifts(line_map: np.ndarray, manifest: dict, max_shift: int,
         shifts[(row, col)] = offsets
         if found:
             good.add((row, col))
+    # A warped sheet moves adjacent cells together. Reject isolated locks
+    # on a pen stroke when the printed grid has faded away.
+    for (row, col), offsets in list(shifts.items()):
+        if max(map(abs, offsets)) <= max_shift:
+            continue
+        nearby = [shifts[k] for k in ((row - 1, col), (row + 1, col),
+                                      (row, col - 1), (row, col + 1))
+                  if k in shifts]
+        if len(nearby) >= 2 and all(max(map(abs, s)) <= max_shift
+                                    for s in nearby):
+            shifts[row, col] = tuple(int(v) for v in np.median(nearby, axis=0))
     return shifts
 
 

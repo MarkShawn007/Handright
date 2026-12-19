@@ -25,7 +25,7 @@ TEXT = "今天放假是他们的作业"
 PUSHED = (3, 6, 8)  # 假, 们, 作: their 亻 written into 放, 他, 的
 
 
-def _page(text=TEXT, pushed=PUSHED, gap=0.2, seed=3):
+def _page(text=TEXT, pushed=PUSHED, gap=0.2, seed=2):
     """One line of ``text``; the chars at ``pushed`` start inside the one
     before. Returns the page and every char's true box."""
     rng = np.random.default_rng(seed)
