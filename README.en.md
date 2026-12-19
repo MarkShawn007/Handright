@@ -1,6 +1,6 @@
-# Handright 9
+# Handright Unified · 9.0.0.dev1
 
-[![tests](https://github.com/shoal-rat/Handright/actions/workflows/test.yml/badge.svg?branch=v9)](https://github.com/shoal-rat/Handright/actions/workflows/test.yml)
+[![tests](https://github.com/MarkShawn007/Handright/actions/workflows/test.yml/badge.svg?branch=integration%2Funified-handright)](https://github.com/MarkShawn007/Handright/actions/workflows/test.yml?query=branch%3Aintegration%2Funified-handright)
 
 Turn text into a page of Chinese handwriting on printed ruled paper, essay grids or letter paper, then simulate a flatbed scan, a photocopy or a phone photo of it.
 
@@ -15,9 +15,9 @@ Turn text into a page of Chinese handwriting on printed ruled paper, essay grids
 <a href="docs/images/hero_crop.jpg"><img src="docs/images/hero_crop.jpg" width="52%" alt="A detail of the same page at 100%"></a>
 </p>
 
-<sub>Left: a ruled page, 再别康桥 written in ballpoint on printed paper, flatbed-scanned (click for the full page); right: a detail at 100%. Every image in this README is rendered by [`examples/gallery.py`](examples/gallery.py) with the font that ships with the test suite (the same seed gives the same page); the text is Xu Zhimo's 再别康桥 (public domain). No real person's handwriting is used.</sub>
+<sub>Left: a ruled page, 再别康桥 written in ballpoint on printed paper, flatbed-scanned (click for the full page); right: a detail at 100%. The gallery uses [`examples/gallery.py`](examples/gallery.py) and a separately fetched test font; the text is Xu Zhimo's 再别康桥 (public domain). No real person's handwriting is used.</sub>
 
-> A continuation of the archived [Gsllchb/Handright](https://github.com/Gsllchb/Handright) by Chenghui Li, maintained by [shoal-rat](https://github.com/shoal-rat). Handright 8.x code (`Template` / `handwrite()`) runs unchanged on 9.0.
+> Development branch based on [shoal-rat v9](https://github.com/shoal-rat/Handright/tree/v9), continuing [Chenghui Li’s original](https://github.com/Gsllchb/Handright) with tiaod’s stroke controls and 14790897’s strike and PDF options. See the [comparison](docs/verification/comparison.jpg), [test report](docs/TEST_REPORT.md) and [integration notes](docs/BRANCH_INTEGRATION.md).
 
 ## What changed in 9.0
 
@@ -30,10 +30,10 @@ Handright 8.x pasted a font's glyphs onto a background with a little random jitt
 | Strokes | the font's glyphs pasted with jitter | **redrawn with a pen** (ballpoint, gel, fountain pen, pencil): pressure, stroke starts and ends, skips; ink composited like real pigment |
 | Writing habits | random offsets, size and angle | **one writer**: speeds up and gets sloppier over a long text, lines drift, spacing has habits, a character has several forms, the odd slip is crossed out |
 | Paper | bring your own background image | **13 kinds**: ruled notebook, Chinese essay paper, 田字格, 米字格, squared, letter paper, dotted, English staves, Cornell notes; texture, printed rules, torn edges, folds |
-| How it reached the reader | — | **16 capture effects**: flatbed scan, scanner app, phone photo (flash, night, sent through a chat app), photocopy, fax, aged paper; optional Augraphy |
+| How it reached the reader | — | **18 effect presets** (including clean and Augraphy): flatbed scan, scanner app, phone photo (flash, night, sent through a chat app), photocopy, fax, aged paper; optional Augraphy |
 | Your own handwriting | — | **a personal profile**: fill in a practice sheet or photograph existing handwriting; characters you never wrote are built from components you did write |
 | How to use it | Python API | one Python call, a CLI (`--json`), **an MCP server for Claude Code and other agents**, a local web UI |
-| Compatibility | — | 8.x code still runs; see the [migration guide](docs/migration-9.md) for the old look |
+| Compatibility | — | The first 18 Template arguments retain their 8.2 positions; see the [migration guide](docs/migration-9.md) for the old look |
 
 The same sheet, three ways it can reach its reader:
 
@@ -46,12 +46,12 @@ The full list of changes is in the [release notes](docs/release_notes.md).
 Python 3.9 or newer.
 
 ```console
-pip install "handright @ git+https://github.com/shoal-rat/Handright.git@v9"
+python -m pip install "handright-unified @ git+https://github.com/MarkShawn007/Handright.git@integration/unified-handright"
 ```
 
 Or clone the repository and `pip install -e .`. Dependencies: Pillow, NumPy, OpenCV, scikit-image and Augraphy (Augraphy is only loaded when an effect asks for it). Optional: `pip install jieba` for better word boundaries (word spacing).
 
-> `handright` on PyPI is still upstream's 8.2.0.
+> Use a fresh environment. The distribution is `handright-unified`; the module and CLI are `handright`. Installing `handright` or `handrightbeta` alongside this distribution would overwrite the same module.
 
 Handright ships no fonts. By default it uses the most handwriting-like Chinese font installed (on macOS, for example HanziPen SC 翩翩体 or Hannotate SC 手札体). Without one, download a free font:
 
@@ -97,12 +97,14 @@ Use the absolute path of the Python that has Handright installed. Then ask Claud
 
 ## Examples
 
-Every script in [`examples/`](examples/) runs as is (with the test font in the repository):
+From this branch's checkout, run `python scripts/fetch_test_font.py` first. This verifies the pinned LXGW WenKai font and OFL license in `tests/fonts/`. Then run `python examples/compare_versions.py out` for a fixed-seed sample.
+
+The first 18 Template arguments retain their 8.x order. Pass `perturb_stretch_sigma`, `perturb_thickness_sigma`, `stroke_width` and `strikethrough_probability` by keyword (CLI `--set`, MCP `template`). `handwrite(..., export_pdf=True)` returns a rewound BytesIO. Add `save_to_file=True, file_path="out/pages.pdf"` to save directly.
 
 | script | what it shows |
 |---|---|
 | [`quickstart.py`](examples/quickstart.py) | one `write()` call: a scan, a phone photo and a clean page |
-| [`papers_and_effects.py`](examples/papers_and_effects.py) | one image per paper and one per capture effect (13 papers, 16 effects) |
+| [`papers_and_effects.py`](examples/papers_and_effects.py) | 13 paper types and 17 effect presets (including clean, excluding Augraphy) |
 | [`personal_hand.py`](examples/personal_hand.py) | a personal profile from a "stand-in writer", then 再别康桥 in that hand, with a report of which characters came from samples and which were built |
 | [`template_8x.py`](examples/template_8x.py) | 8.x `Template` + `handwrite()` running unchanged, and how to get the 8.x look back |
 | [`gallery.py`](examples/gallery.py) | every image in this README |
@@ -184,7 +186,7 @@ Also useful: `typo_rate=0.01` (a 1% chance per character of a crossed-out slip),
 | `augraphy` | [Augraphy](https://github.com/sparkfish/augraphy)'s default pipeline (optional; `effect_options={"augraphy": ["InkBleed", ...]}` or `--augraphy InkBleed` adds single Augraphy steps on top of any effect) |
 | `none` | no capture: the clean digital page |
 
-The built-in effects are Handright's own NumPy/OpenCV models and give identical output for the same seed. With `fmt="auto"` (default) `scan-bw`, `fax` and `none` are saved as PNG and the rest as JPEG at the device's own quality, never re-compressed. `pdf=True` (CLI `--pdf`) also writes a multi-page PDF at the paper's real size.
+The built-in NumPy/OpenCV effects are reproducible with a fixed seed in the same environment. The third-party Augraphy pipeline may vary. With `fmt="auto"` (default) `scan-bw`, `fax` and `none` are saved as PNG and the rest as JPEG at the device's own quality, never re-compressed. `pdf=True` (CLI `--pdf`) also writes a multi-page PDF at the paper's real size.
 
 ## Your own handwriting
 
@@ -192,7 +194,7 @@ Give Handright some characters you wrote and it writes with them. Characters you
 
 ![A stand-in writer: written samples, characters built from components, and the same characters in the original font](docs/images/hand_demo.jpg)
 
-<sub>To avoid using anyone's real handwriting, this image uses the test font as a "stand-in writer" with 300 common characters as samples. The second row shows characters it never wrote, built from components (a selection), each over the characters its parts were cut from; the third shows the same characters in the original font for comparison. Code: [`examples/personal_hand.py`](examples/personal_hand.py).</sub>
+<sub>To avoid using anyone's real handwriting, this image uses the test font as a "stand-in writer" with 300 common characters as samples. The second row shows characters it never wrote, built from components (a selection), each over the characters its parts were cut from; the third shows the same characters in the original font for comparison. [Sample generation](examples/personal_hand.py) · [Comparison image](examples/gallery.py).</sub>
 
 Two ways to collect samples, freely combined:
 
@@ -226,7 +228,7 @@ Segmented photos need a check by a person or an agent: a box whose character lac
 - Handright runs locally and uploads nothing; the only network use is downloading open-licensed fonts (`handright fonts --fetch` or the MCP tool `fetch_font`).
 - A personal profile is a set of images of your own characters. It stays in the local folder you choose (for example `~/my-hand`); don't commit it to a public repository.
 - When an AI agent (Claude Code and others) checks or labels your samples, the contact sheets and previews it looks at are sent to that agent's model provider; to keep your handwriting on your machine, review and label it yourself.
-- The images, tests and docs in this repository are generated from the test font and public-domain text only, with no real person's handwriting or personal data.
+- The images, tests and docs in this repository are generated from the test font, public-domain poems and original sample text, with no real person's handwriting or personal data.
 
 ## Acceptable use
 
@@ -248,4 +250,4 @@ Please don't use it to impersonate someone's handwriting or to forge signatures,
 
 BSD 3-Clause, see [LICENSE.txt](LICENSE.txt). Copyright © 2017–2023 Chenghui Li (Gsllchb), © 2026 shoal-rat.
 
-Third-party components and data are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): Augraphy (MIT), OpenCV (Apache-2.0), scikit-image (BSD-3), Pillow, NumPy, character frequency data (rwstats, CC0; Unihan, Unicode License), component decomposition data from amake/cjk-decomp (Apache-2.0) and the label glyphs printed on the papers from Noto Serif SC (SIL OFL 1.1). No fonts are bundled (except the test font); fonts downloaded with `fonts --fetch` keep their SIL OFL 1.1 license.
+Third-party components and data are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): Augraphy (MIT), OpenCV (Apache-2.0), scikit-image (BSD-3), Pillow, NumPy, character frequency data (rwstats, CC0; Unihan, Unicode License), component decomposition data from amake/cjk-decomp (Apache-2.0) and the label glyphs printed on the papers from Noto Serif SC (SIL OFL 1.1). No font files are bundled; fonts downloaded with `fonts --fetch` keep their SIL OFL 1.1 license.

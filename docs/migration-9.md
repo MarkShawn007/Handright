@@ -1,6 +1,6 @@
 # 从 8.x 升级到 9.0
 
-8.x 的代码在 9.0 里不用改就能运行，但同样的代码画出来的页面不一样：9.0 用笔重描字形、用笔画出标点、按真实墨水叠加颜色，随机程度也换了一套模型。这份文档说明哪些照旧、哪些变了，以及怎样找回 8.x 的样子。
+8.2 的常规调用可直接运行，但同样的代码画出来的页面不一样：9.0 用笔重描字形、用笔画出标点、按真实墨水叠加颜色，随机程度也换了一套模型。这份文档说明哪些照旧、哪些变了，以及怎样找回 8.x 的样子。
 
 （English summary at the end.）
 
@@ -13,7 +13,14 @@
 | 新增依赖 | | NumPy ≥ 1.22、OpenCV ≥ 4.5、scikit-image ≥ 0.18、Augraphy ≥ 8.2（只在选用它的效果时加载） |
 | 安装 | `pip install handright` | 从 GitHub 安装，见 [README](../README.md#安装) |
 
-PyPI 上的 `handright` 仍是原项目的 8.2.0。
+整合版发行名为 `handright-unified`，模块名和命令仍是 `handright`。请在新环境安装，避免与 `handright`、`handrightbeta` 写入同一模块目录。
+
+## 从两个扩展分支迁移
+
+- 8.3：把第 18 个参数之后的扩展改为关键字。主轴扰动 `perturb_stretch_sigma` 为比例，长度变化限制在 ±15%；`perturb_thickness_sigma` 为像素半径的标准差，`stroke_width` 为统一半径偏移（−32 至 32 像素）。三者默认 0。正值加粗，负值变细；过大的负偏移可能令细笔画不可见。
+- 8.7.1：`strikethrough_probability` 为横排中文逐字概率，取值 0–1，其非零值优先于 `typo_rate`。宽度、宽度扰动、长度扰动分别为 `strikethrough_width`、`strikethrough_width_sigma`、`strikethrough_length_sigma`（px），`strikethrough_angle_sigma` 单位为度。默认不启用 8.7 斜线，v9 的风格策略仍按模板生效。要禁用全部涂改，同时设置 `correction_rate=0`。墨深使用 v9 的 `ink_depth_sigma`，数值没有逐像素等价关系。
+- `handwrite(text, tpl, export_pdf=True)` 返回已回到开头的 `BytesIO`；再传 `save_to_file=True, file_path="out/pages.pdf"` 写入文件并返回 `None`。空 PDF 抛出 `ValueError` 并保留原文件。普通图片调用仍返回可迭代对象。多页可用 `\f` 分隔。
+- 新参数也可从 `write(..., stroke_width=0.3)`、CLI 的 `--set stroke_width=0.3` 和 MCP 的 `template` 对象传入。使用相同字体文件、版本、依赖、配置和随机种子做对照；跨版本像素不同是预期行为。
 
 ## 照旧可用
 

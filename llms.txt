@@ -2,7 +2,7 @@
 
 > Python library, CLI and MCP server that turns text into realistic Chinese handwriting pages: generated stationery (ruled, essay grid, 田字格, letter...), glyphs redrawn with a pen model, then a capture model (flatbed scan, scanner app, phone photo, photocopy, fax) so the page reads as a real handwritten document. It can also learn a user's own handwriting from photos and synthesize unwritten characters from written components. Python >= 3.9; BSD-3-Clause; continuation of Gsllchb/Handright by shoal-rat.
 
-Install: `pip install "handright @ git+https://github.com/shoal-rat/Handright.git"` (PyPI `handright` is still the old 8.2.0). No font is bundled: the best installed Chinese handwriting font is used (`HANDRIGHT_FONT` overrides); `handright fonts --fetch lxgw-wenkai` downloads a free one. `handright doctor` checks the setup.
+Install: `python -m pip install "handright-unified @ git+https://github.com/MarkShawn007/Handright.git@integration/unified-handright"` (fresh environment; import `handright`; do not mix with `handright` or `handrightbeta`). No font is bundled: the best installed Chinese handwriting font is used (`HANDRIGHT_FONT` overrides); `handright fonts --fetch lxgw-wenkai` downloads a free one. `handright doctor` checks the setup.
 
 ## Python
 
@@ -52,9 +52,9 @@ Library level (8.x compatible): `Template(background, font, line_spacing, fill, 
 
 ## Docs
 
-- [README (中文)](https://github.com/shoal-rat/Handright/blob/master/README.md)
-- [README (English)](https://github.com/shoal-rat/Handright/blob/master/README.en.md)
-- [Tutorial (Chinese)](https://github.com/shoal-rat/Handright/blob/master/docs/tutorial.md)
-- [Migration from 8.x](https://github.com/shoal-rat/Handright/blob/master/docs/migration-9.md)
-- [Claude Code skill](https://github.com/shoal-rat/Handright/blob/master/skills/handright/SKILL.md)
-- [Realism spec (design)](https://github.com/shoal-rat/Handright/blob/master/docs/dev/realism-spec.md)
+- [README (中文)](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/README.md)
+- [README (English)](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/README.en.md)
+- [Tutorial (Chinese)](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/docs/tutorial.md)
+- [Migration from 8.x](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/docs/migration-9.md)
+- [Claude Code skill](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/skills/handright/SKILL.md)
+- [Realism spec (design)](https://github.com/MarkShawn007/Handright/blob/integration/unified-handright/docs/dev/realism-spec.md)

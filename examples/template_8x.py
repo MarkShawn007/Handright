@@ -3,8 +3,9 @@
 
     python examples/template_8x.py [OUT_DIR]
 
-Template(...) + handwrite(...) work as before, positional arguments
-included. The result looks different, because 9.0 redraws every glyph with
+The first 18 Template arguments retain their positions. This example
+uses 1-bit output; choose mode="L", color=255 to see edge antialiasing.
+The result looks different, because 9.0 redraws every glyph with
 a pen; ``pen="font"`` and the other keyword-only options bring the 8.x look
 back (see docs/migration-9.md).
 """

@@ -1,7 +1,14 @@
 # Release Notes
 以下**粗体部分**标注不后向兼容的改动。
 
-## v9.0.0（未发布）
+## v9.0.0.dev1（整合开发版，2026-12-19）
+
+* 发行名为 `handright-unified`，保留 `handright` 导入和命令。请使用独立环境。
+* 合入主轴拉伸、笔画粗细扰动、可复现斜线涂改，以及 `handwrite` 的内存和文件 PDF 接口。
+* 修复跨平台路径、Pillow 9.1 编解码器初始化、笔尖重绘抵消字重和部分采样纸分割错误。
+* **仅前 18 个 Template 参数保留位置调用，扩展参数请用关键字。** 参见[迁移说明](migration-9.md)、[变更记录](../CHANGELOG.md)和[测试报告](TEST_REPORT.md)。
+
+## v9.0.0（上游开发记录）
 自 9.0 起由 [shoal-rat](https://github.com/shoal-rat/Handright) 继续维护（原项目 [Gsllchb/Handright](https://github.com/Gsllchb/Handright) 已归档，作者 Chenghui Li）。目标从“模拟手写字迹”扩展为生成能当作真实手写件使用的整页文档：印刷的纸、笔写的字、扫描或拍照的痕迹。8.x 的接口保留，升级说明见 [docs/migration-9.md](migration-9.md)。
 
 * __需要 Python ≥ 3.9；依赖改为 `pillow >= 9.1`、`numpy >= 1.22`、`opencv-python >= 4.5.1`、`scikit-image >= 0.18`、`augraphy >= 8.2`（Augraphy 只在选用它的效果时加载）。__

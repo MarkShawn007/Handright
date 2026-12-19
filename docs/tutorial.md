@@ -20,7 +20,7 @@
 安装（Python 3.9 及以上）：
 
 ```console
-pip install "handright @ git+https://github.com/shoal-rat/Handright.git"
+python -m pip install "handright-unified @ git+https://github.com/MarkShawn007/Handright.git@integration/unified-handright"
 ```
 
 然后检查环境：

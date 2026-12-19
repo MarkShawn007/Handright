@@ -1,6 +1,6 @@
-# Handright 9
+# Handright Unified · 9.0.0.dev1
 
-[![tests](https://github.com/shoal-rat/Handright/actions/workflows/test.yml/badge.svg?branch=v9)](https://github.com/shoal-rat/Handright/actions/workflows/test.yml)
+[![tests](https://github.com/MarkShawn007/Handright/actions/workflows/test.yml/badge.svg?branch=integration%2Funified-handright)](https://github.com/MarkShawn007/Handright/actions/workflows/test.yml?query=branch%3Aintegration%2Funified-handright)
 
 把文字写成一页像真手写的稿子：写在打印出来的横线本、作文纸、信纸上，再模拟扫描、复印或手机拍照的效果。
 
@@ -8,16 +8,17 @@
 [教程](docs/tutorial.md) ·
 [从 8.x 升级](docs/migration-9.md) ·
 [更新日志](docs/release_notes.md) ·
-[示例代码](examples/)
+[示例代码](examples/) · [整合依据](docs/BRANCH_INTEGRATION.md) · [架构](docs/ARCHITECTURE.md) ·
+[测试报告](docs/TEST_REPORT.md) · [上游同步](docs/UPSTREAM_SYNC.md)
 
 <p>
 <a href="docs/images/hero_page.jpg"><img src="docs/images/hero_page.jpg" width="46%" alt="一页横线本：圆珠笔手写《再别康桥》，打印后平板扫描"></a>
 <a href="docs/images/hero_crop.jpg"><img src="docs/images/hero_crop.jpg" width="52%" alt="同一页的局部，100%"></a>
 </p>
 
-<sub>左：一页横线本，圆珠笔手写《再别康桥》，打印后平板扫描（点开看整页）；右：同一页的局部，100%。README 里的图片都由 [`examples/gallery.py`](examples/gallery.py) 用仓库自带的测试字体生成（同样的种子得到同样的页面），文字是徐志摩《再别康桥》（公有领域），不含任何人的真实笔迹。</sub>
+<sub>左：一页横线本，圆珠笔手写《再别康桥》，打印后平板扫描（点开看整页）；右：同一页的局部，100%。画廊由 [`examples/gallery.py`](examples/gallery.py) 生成，文字是徐志摩《再别康桥》（公有领域），不含任何人的真实笔迹。</sub>
 
-> 本项目延续自已归档的 [Gsllchb/Handright](https://github.com/Gsllchb/Handright)（作者 Chenghui Li），由 [shoal-rat](https://github.com/shoal-rat) 继续维护。8.x 的 `Template` / `handwrite()` 代码在 9.0 里不用改就能运行。
+> 本分支基于 [shoal-rat 的 v9](https://github.com/shoal-rat/Handright/tree/v9)，延续 Chenghui Li 的 [Handright](https://github.com/Gsllchb/Handright)，整合 tiaod 的笔画控制和 14790897 的涂改、PDF 接口。当前是开发版。可查看[五版同页对照](docs/verification/comparison.jpg)和[双页 PDF](docs/verification/pages.pdf)。
 
 ## 9.0 相对原版改了什么
 
@@ -30,10 +31,10 @@
 | 字迹 | 字体字形直接贴上，整体抖动 | **用笔沿字形重写**：圆珠笔、中性笔、钢笔、铅笔；有压力变化、起笔收笔、断墨，墨水按真实颜料叠加 |
 | 书写习惯 | 位置、大小、角度随机扰动 | **一个写字的人**：越写越快越潦草、行慢慢歪、基线漂移、字距词距有习惯、同一个字有几种写法、偶尔写错划掉 |
 | 纸 | 要自己准备背景图 | **13 种纸**：横线本、作文纸、田字格、米字格、方格本、信纸、点阵本、英语本、康奈尔笔记……纸纹、印刷格线、撕边、折痕 |
-| 交出去的样子 | 无 | **16 种采集效果**：平板扫描、扫描 App、手机拍照（含闪光灯、夜间、微信转发）、复印、传真、旧文件；可选接入 Augraphy |
+| 交出去的样子 | 无 | **18 个效果预设**（含 clean 和 Augraphy）：平板扫描、扫描 App、手机拍照（含闪光灯、夜间、微信转发）、复印、传真、旧文件；可选接入 Augraphy |
 | 你自己的笔迹 | 无 | **个人笔迹档案**：写一张采样纸或拍已有的手写，没写过的字用你写过的部件拼出来 |
 | 怎么用 | Python API | Python 一行、命令行（`--json`）、**MCP 服务（Claude Code 等 AI agent 直接调用）**、本地网页界面 |
-| 兼容 | — | 8.x 代码照常运行；想要旧观感见[迁移指南](docs/migration-9.md) |
+| 兼容 | — | 保留 8.2 的 18 个位置参数，扩展用关键字；旧观感见[迁移指南](docs/migration-9.md) |
 
 同一页纸的三种“交出去”的样子：
 
@@ -45,15 +46,15 @@
 
 ## 安装
 
-需要 Python 3.9 或更高版本。
+需要 Python 3.9 或更高版本。请用独立环境：发行名 `handright-unified`，导入名和命令仍为 `handright`。不要与 `handright` 或 `handrightbeta` 混装，它们提供同名模块。
 
 ```console
-pip install "handright @ git+https://github.com/shoal-rat/Handright.git@v9"
+python -m pip install "handright-unified @ git+https://github.com/MarkShawn007/Handright.git@integration/unified-handright"
 ```
 
 或者克隆仓库后 `pip install -e .`。依赖 Pillow、NumPy、OpenCV、scikit-image 和 Augraphy（Augraphy 只在选用它的效果时才会加载）。可选：`pip install jieba` 让分词更准（用于词间距）。
 
-> PyPI 上的 `handright` 目前仍是原项目的 8.2.0。
+> 上面的 Git 安装指向开发分支。要重现实验，可将最后的分支名换成经验证的完整提交 SHA。
 
 Handright 不自带字体，默认使用系统里最像手写的中文字体（macOS 自带的“翩翩体”“手札体”等）。没有手写字体时，下载一个免费的：
 
@@ -99,15 +100,40 @@ claude mcp add handright -- /path/to/python -m handright mcp
 
 ## 示例代码
 
-[`examples/`](examples/) 里的脚本都能直接运行（默认用仓库自带的测试字体）：
+在整合分支根目录运行以下命令。下载脚本只写入 `tests/fonts/`，校验固定版本的霞鹜文楷与 OFL 许可，不安装系统字体。
+
+```console
+python -m pip install -e ".[test]"
+python scripts/fetch_test_font.py
+python examples/compare_versions.py out
+python -m pytest -q -p no:cacheprovider
+```
+
+使用 8.x 接口生成双页 PDF：
+
+```python
+from PIL import Image, ImageFont
+from handright import Template, handwrite
+
+tpl = Template(background=Image.new("RGB", (900, 560), "white"),
+               font=ImageFont.truetype("tests/fonts/LXGWWenKai-Regular.ttf", 44),
+               line_spacing=76, perturb_stretch_sigma=0.06,
+               perturb_thickness_sigma=0.25, stroke_width=0.3)
+handwrite("床前明月光。\fHandright 2026!", tpl, seed=42,
+          export_pdf=True, save_to_file=True, file_path="out/pages.pdf")
+```
+
+默认返回图片迭代器；只传 `export_pdf=True` 返回可读的 `BytesIO`。
+涂改可用 `strikethrough_probability=0.03` 开启。新增模板参数用关键字传入，CLI 用 `--set`，MCP 用 `template` 对象。
 
 | 脚本 | 内容 |
 |---|---|
 | [`quickstart.py`](examples/quickstart.py) | 一行 `write()`：扫描件、手机拍照、干净页面三种输出 |
-| [`papers_and_effects.py`](examples/papers_and_effects.py) | 每种纸、每种采集效果各出一张（共 13 种纸、16 种效果） |
+| [`papers_and_effects.py`](examples/papers_and_effects.py) | 输出 13 种纸和 17 个效果预设（含 clean，跳过 Augraphy） |
 | [`personal_hand.py`](examples/personal_hand.py) | 个人笔迹档案：用“替身写手”建档，再写《再别康桥》，报告哪些字来自样本、哪些是拼出来的 |
 | [`template_8x.py`](examples/template_8x.py) | 8.x 的 `Template` + `handwrite()` 原样运行，以及如何找回 8.x 的观感 |
-| [`gallery.py`](examples/gallery.py) | 生成本 README 的全部图片 |
+| [`gallery.py`](examples/gallery.py) | 生成画廊图片 |
+| [`compare_versions.py`](examples/compare_versions.py) | 生成当前安装版本的混排样页，检查固定种子并输出渲染耗时 |
 
 ## 纸张
 
@@ -186,7 +212,7 @@ claude mcp add handright -- /path/to/python -m handright mcp
 | `augraphy` | 直接用 [Augraphy](https://github.com/sparkfish/augraphy) 的默认流水线（可选；也可用 `effect_options={"augraphy": ["InkBleed", ...]}` 或 `--augraphy InkBleed` 在任意效果上叠加单个 Augraphy 步骤） |
 | `none` | 不加效果，输出干净的数字页面 |
 
-内置效果都是 Handright 自己的 NumPy/OpenCV 物理模型，对同一个种子结果完全一样。`fmt="auto"`（默认）下，`scan-bw`、`fax` 和 `none` 存成 PNG，其余存成 JPEG，并沿用“设备”自己的压缩质量，不会再压缩一遍。`pdf=True`（命令行 `--pdf`）另存一个多页 PDF，页面保持纸张的实际尺寸。
+内置 NumPy/OpenCV 效果在相同环境下可用固定种子复现。第三方 Augraphy 管线不保证逐像素一致。`fmt="auto"`（默认）下，`scan-bw`、`fax` 和 `none` 存成 PNG，其余存成 JPEG，并沿用“设备”自己的压缩质量，不会再压缩一遍。`pdf=True`（命令行 `--pdf`）另存一个多页 PDF，页面保持纸张的实际尺寸。
 
 ## 你自己的笔迹
 
@@ -194,7 +220,7 @@ claude mcp add handright -- /path/to/python -m handright mcp
 
 ![替身写手：写过的样本、拼出来的字、以及同一个字在原字体里的样子](docs/images/hand_demo.jpg)
 
-<sub>为了不用任何人的真实笔迹，这张图用测试字体扮演一个“替身写手”：给它 300 个常用字当样本，第二行是它从没写过、由部件拼出来的字（挑选），每个字下面写着部件取自哪些字；第三行是同一个字在原字体里的样子，用来对比。生成代码见 [`examples/personal_hand.py`](examples/personal_hand.py)。</sub>
+<sub>为了不用任何人的真实笔迹，这张图用测试字体扮演一个“替身写手”：给它 300 个常用字当样本，第二行是它从没写过、由部件拼出来的字（挑选），每个字下面写着部件取自哪些字；第三行是同一个字在原字体里的样子，用来对比。样本生成见 [`examples/personal_hand.py`](examples/personal_hand.py)，对照图由 [`examples/gallery.py`](examples/gallery.py) 绘制。</sub>
 
 收集样本有两种方式，可以混用：
 
@@ -228,7 +254,7 @@ handright -f essay.txt -o out/ --hand ~/my-hand
 - Handright 在本地运行，不上传任何东西；唯一会联网的是下载开源字体（命令行 `handright fonts --fetch` 或 MCP 工具 `fetch_font`）。
 - 个人笔迹档案就是你每个字的图片，只保存在你指定的本地目录（例如 `~/my-hand`），不要提交到公开仓库。
 - 让 AI agent（Claude Code 等）帮你核对、标注笔迹时，它看到的对照图和预览图会发送给该 agent 的模型服务；不想让笔迹离开本机，就自己看图、自己标注。
-- 本仓库的示例图、测试和文档只用测试字体和公有领域文本生成，不含任何人的真实笔迹或个人信息。
+- 本仓库的示例图、测试和文档只使用合成样本、公版和自拟文本，不含任何人的真实笔迹或个人信息。
 
 ## 使用须知
 
@@ -250,4 +276,4 @@ handright -f essay.txt -o out/ --hand ~/my-hand
 
 BSD 3-Clause，见 [LICENSE.txt](LICENSE.txt)。版权所有 © 2017–2023 Chenghui Li (Gsllchb)，© 2026 shoal-rat。
 
-第三方组件和数据见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：Augraphy（MIT）、OpenCV（Apache-2.0）、scikit-image（BSD-3）、Pillow、NumPy、字频数据（rwstats，CC0；Unihan，Unicode License）；拼字用的部件拆分数据来自 amake/cjk-decomp（Apache-2.0）；纸张上印的标签字形取自 Noto Serif SC（SIL OFL 1.1）。仓库不附带字体（测试用字体除外），`fonts --fetch` 下载的字体保留其 SIL OFL 1.1 许可。
+第三方组件和数据见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：Augraphy（MIT）、OpenCV（Apache-2.0）、scikit-image（BSD-3）、Pillow、NumPy、字频数据（rwstats，CC0；Unihan，Unicode License）；拼字用的部件拆分数据来自 amake/cjk-decomp（Apache-2.0）；纸张上印的标签字形取自 Noto Serif SC（SIL OFL 1.1）。仓库和发行包均不附带字体文件，`fonts --fetch` 下载的字体保留其 SIL OFL 1.1 许可。

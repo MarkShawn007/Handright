@@ -5,7 +5,7 @@ Real photos of handwriting broke segmentation in ways clean pages do not:
 lines written close together or drifting up and down, the shadow of a
 hand across the page (its edge read as ink, the shade taken for a desk),
 characters written against each other, digits and Latin letters among
-ideographs. Each page here reproduces one of those with the bundled
+ideographs. Each page here reproduces one of those with the pinned
 handwriting font, written glyph by glyph so that every character's true
 box is known; the check is that each character gets a box of its own.
 """

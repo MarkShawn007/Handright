@@ -4,7 +4,7 @@
 Writers often reach into the character before with a radical: the 丿 of
 假's 亻 crossing 放, so the segmenter cuts in the white gap inside 假 and
 its box holds only 叚. The pages here push the 亻 of 假, 们 and 作 into
-the character before, glyph by glyph with the bundled handwriting font,
+the character before, glyph by glyph with the pinned handwriting font,
 which is also the reference the crops are compared with (no system fonts
 needed).
 """

@@ -22,7 +22,7 @@ Handright renders text as Chinese handwriting on generated stationery, then simu
 handright doctor --json
 ```
 
-- Not installed: `pip install "handright @ git+https://github.com/shoal-rat/Handright.git"`. If `handright` is not on PATH use `python -m handright`.
+- Not installed: `python -m pip install "handright-unified @ git+https://github.com/MarkShawn007/Handright.git@integration/unified-handright"`. If `handright` is not on PATH use `python -m handright`.
 - `default_font.handwriting` is false or no font: `handright fonts --fetch lxgw-wenkai` (downloads a free SIL OFL font; ask the user first, it uses the network).
 
 ## 2. Quick write
