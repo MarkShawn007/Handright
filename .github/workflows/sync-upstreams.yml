@@ -1,0 +1,45 @@
+name: Sync upstream mirrors
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Inspect the three mirrors without pushing
+        type: boolean
+        required: true
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: handright-upstream-mirrors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'MarkShawn007/Handright' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Configure approved sources
+        run: |
+          git remote add upstream https://github.com/Gsllchb/Handright.git
+          git remote add upstream-14790897 https://github.com/14790897/Handright.git
+          git remote add upstream-tiaod https://github.com/tiaod/Handright.git
+          git remote add upstream-shoal-rat https://github.com/shoal-rat/Handright.git
+      - name: Verify and fast-forward
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 scripts/sync_upstreams.py --dry-run
+          else
+            python3 scripts/sync_upstreams.py
+          fi
