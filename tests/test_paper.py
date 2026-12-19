@@ -15,7 +15,7 @@ from handright import Template, handwrite, paper
 from handright import _fonts
 from handright import _layout
 from handright._template import _FIELD_MAP
-from tests.util import *
+from tests.util import abs_path, get_default_font, visually_equal
 
 MM = 300 / 25.4
 GRID_KINDS = ("grid", "tianzige", "mizige", "manuscript-300",

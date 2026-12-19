@@ -10,7 +10,7 @@ import PIL.ImageFont
 import pytest
 
 from handright import _fonts
-from tests.util import *
+from tests.util import abs_path, get_default_font
 
 FONT_PATH = abs_path(
     "fonts",

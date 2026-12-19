@@ -9,7 +9,7 @@ from handright import Template, handwrite
 from handright import styles
 from handright._template import copy_templates
 from tests.test_fonts import bytes_font, latin_font
-from tests.util import *
+from tests.util import abs_path, get_default_font
 
 FONT_PATH = abs_path(
     "fonts",

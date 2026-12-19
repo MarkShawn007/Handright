@@ -26,7 +26,6 @@ from handright._layout import (CARET, MARK, OVERLAY, PARTIAL, STRUCK,
 from handright._template import DEFAULT_END_CHARS, DEFAULT_START_CHARS
 from handright._text import IDEOGRAPHIC_SPACE
 from tests.test_fonts import bytes_font, latin_font, synthetic_font
-from tests.util import *
 from tests.util import get_default_font, get_long_text
 
 SIZE = 16

@@ -1,7 +1,7 @@
 # coding: utf-8
 """Free-form segmentation (handright.hand.segment) on synthetic pages.
 
-Pages are written by Handright itself with the bundled test font, on white
+Pages are written by Handright itself with the pinned test font, on white
 and on ruled paper, optionally rotated and noisy; the true text of every
 line is known, so line/box counts and the glyphs filed by apply_labels can
 be checked without network access or system fonts.

@@ -8,7 +8,7 @@ from handright import (BackgroundTooLargeError, Error, Feature, LayoutError,
                        MissingGlyphWarning, Template, handwrite)
 from handright._layout import layout
 from handright._template import DEFAULT_END_CHARS, DEFAULT_START_CHARS
-from tests.util import *
+from tests.util import abs_path, get_default_font
 
 FONT_PATH = abs_path(
     "fonts",
