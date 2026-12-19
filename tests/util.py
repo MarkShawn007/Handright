@@ -14,6 +14,26 @@ import PIL.ImageFont
 _long_text = None
 
 
+def split_command(command: str) -> List[str]:
+    """Parse the CLI's example command with the platform's quoting rules."""
+    if os.name != "nt":
+        import shlex
+        return shlex.split(command)
+    import ctypes
+    from ctypes import wintypes
+    parse = ctypes.windll.shell32.CommandLineToArgvW
+    parse.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+    parse.restype = ctypes.POINTER(wintypes.LPWSTR)
+    argc = ctypes.c_int()
+    argv = parse(command, ctypes.byref(argc))
+    if not argv:
+        raise ctypes.WinError()
+    try:
+        return argv[:argc.value]
+    finally:
+        ctypes.windll.kernel32.LocalFree(ctypes.cast(argv, ctypes.c_void_p))
+
+
 def visually_equal(image1, image2) -> bool:
     return (image1.tobytes() == image2.tobytes()
             and image1.mode == image2.mode

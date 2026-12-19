@@ -1731,7 +1731,7 @@ def _writable(path: str) -> bool:
         if parent == probe:
             return False
         probe = parent
-    return os.access(probe, os.W_OK)
+    return os.path.isdir(probe) and os.access(probe, os.W_OK)
 
 
 def doctor() -> Dict[str, Any]:

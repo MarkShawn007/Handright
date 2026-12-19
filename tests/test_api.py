@@ -533,6 +533,7 @@ def test_cli_and_mcp_names_in_python(tmp_path):
 def test_hand_path_expands_home(tmp_path, monkeypatch):
     from handright.hand import HandProfile
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     HandProfile(str(tmp_path / "my-hand"), create=True)
     result = api.write("明月", hand="~/my-hand", seed=1, **FAST)
     assert result.settings["hand"] == str(tmp_path / "my-hand")

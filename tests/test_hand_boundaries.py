@@ -296,7 +296,7 @@ def test_split_at_a_column(pushed, tmp_path):
 
 # -- agent surface ------------------------------------------------------------
 def test_cli_label_reports_and_fixes_cuts(pushed, tmp_path, capsys):
-    import shlex
+    from tests.util import split_command
     from tests.test_hand_cli import cli
     session, _ = pushed
     work = _copy(session, tmp_path)
@@ -312,7 +312,7 @@ def test_cli_label_reports_and_fixes_cuts(pushed, tmp_path, capsys):
     assert "boundaries.png" in out["next"][0]
     assert "--fix-boundaries" in out["next"][0]
     # the proposed command applies the first fix
-    argv = shlex.split(cuts[0]["command"])
+    argv = split_command(cuts[0]["command"])
     assert argv[argv.index("segment-edit") + 2:] == ["--move",
                                                      cuts[0]["move"]]
     code, out = cli(capsys, *argv[argv.index("segment-edit"):])

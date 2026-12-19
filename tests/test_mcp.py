@@ -513,6 +513,7 @@ def test_default_output_dir_when_cwd_is_read_only(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "Documents").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     work = tmp_path / "work"
     work.mkdir()
     monkeypatch.chdir(str(work))
@@ -522,23 +523,27 @@ def test_default_output_dir_when_cwd_is_read_only(tmp_path, monkeypatch):
                                              "Handright")
 
 
-@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0,
-                    reason="root can write anywhere")
 def test_unwritable_output_dir_fails_before_rendering(tmp_path):
     locked = tmp_path / "locked"
-    locked.mkdir()
-    os.chmod(str(locked), 0o500)
+    if os.name == "nt" or os.geteuid() == 0:
+        # Windows chmod and root cannot reliably deny directory writes.
+        locked.touch()
+    else:
+        locked.mkdir()
+        locked.chmod(0o500)
     try:
         result = call(mcp_server.Server(), "handwrite", text="你好",
                       output_dir=str(locked / "out"))
     finally:
-        os.chmod(str(locked), 0o700)
+        if locked.is_dir():
+            locked.chmod(0o700)
     assert result["isError"] is True
     assert "output_dir" in result["structuredContent"]["hint"]
 
 
 def test_handwrite_paths_background_and_options(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     server = mcp_server.Server()
     props = server.tools()["handwrite"].schema["properties"]
     assert {"background", "paper_options", "effect_options"} <= set(props)

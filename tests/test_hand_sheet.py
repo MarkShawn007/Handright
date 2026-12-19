@@ -1,5 +1,6 @@
 # coding: utf-8
 import json
+import os
 import re
 
 import numpy as np
@@ -129,7 +130,7 @@ def test_save_pdf_and_pngs(tmp_path):
     assert abs(float(box.group(2)) - 841.9) < 2
     pngs = save_sheets(sheets, tmp_path / "out" / "sheet.png",
                        manifest_json=True)
-    assert [p.rsplit("/", 1)[-1] for p in pngs] == [
+    assert [os.path.basename(p) for p in pngs] == [
         "sheet-1.png", "sheet-2.png", "sheet-3.png", "sheet.json"]
     with PIL.Image.open(pngs[0]) as im:
         assert im.size == sheets[0].image.size

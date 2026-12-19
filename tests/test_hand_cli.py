@@ -452,7 +452,7 @@ def test_remove_source_takes_whole_parts_only(capsys, hand):
 def test_plan_next_command_prints_the_planned_batch(tmp_path, capsys, hand):
     """plan --min-quality changes the batch; its 'next' command must print
     that batch, not the default one."""
-    import shlex
+    from tests.util import split_command
     profile = HandProfile(hand)
     block = np.zeros((30, 30), np.uint8)
     block[5:25, 12:18] = 255
@@ -465,7 +465,7 @@ def test_plan_next_command_prints_the_planned_batch(tmp_path, capsys, hand):
     assert code == 0 and out["next_batch"][:3] == ["的", "一", "是"]
     nxt = out["next"][0].split("#")[0]
     assert "--min-quality 0.95" in nxt
-    argv = shlex.split(nxt)
+    argv = split_command(nxt)
     argv = argv[argv.index("sheet"):]
     argv[argv.index("-o") + 1] = str(tmp_path / "s.png")
     code, sheet = cli(capsys, *argv, "--dpi", 100, "--label-font", FONT)

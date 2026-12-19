@@ -409,6 +409,7 @@ def test_non_finite_numbers_are_bad_requests(server):
 def test_hand_path_expands_the_home_tilde(server, tmp_path, monkeypatch):
     from handright.hand.profile import HandProfile
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     HandProfile(str(tmp_path / "my-hand"), create=True)
     status, data = call_json(server, "POST", "/api/render",
                              dict(FAST, text="你好", hand="~/my-hand"))

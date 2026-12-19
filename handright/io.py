@@ -29,6 +29,8 @@ def _format(name: str) -> str:
     key = name.strip().lower()
     if not key.startswith("."):
         key = "." + key
+    # Pillow 9.1 can have a nonempty but incomplete registry after PNG.
+    PIL.Image.init()
     fmt = PIL.Image.registered_extensions().get(key)
     if fmt is None:
         raise ValueError("unknown image format {!r}".format(name))
