@@ -46,10 +46,11 @@ def latin_font_bytes() -> bytes:
     try:
         font = PIL.ImageFont.load_default(16)
     except TypeError:  # Pillow < 10.1 has no sized default font
-        pytest.skip("needs Pillow >= 10.1 for a bundled FreeType font")
+        font = None
     data = getattr(font, "font_bytes", None)
-    if not isinstance(font, PIL.ImageFont.FreeTypeFont) or not data:
-        pytest.skip("needs Pillow >= 10.1 for a bundled FreeType font")
+    if not data:
+        from tests.test_fonts import latin_font
+        data = latin_font(16).font_bytes
     return bytes(data)
 
 

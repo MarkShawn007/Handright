@@ -40,7 +40,8 @@ jobs:
         run: python -m pytest -q --tb=short -rs -p no:cacheprovider
 
   minimum-versions:
-    runs-on: ubuntu-latest
+    # setup-python has no CPython 3.9 builds for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
