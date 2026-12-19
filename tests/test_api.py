@@ -10,8 +10,7 @@ import pytest
 from handright import api
 from tests.util import abs_path
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 TEXT = "床前明月光，疑是地上霜。举头望明月，低头思故乡。"
 FAST = dict(dpi=60, size="A5")  # ~350x500 px pages
 
@@ -81,7 +80,7 @@ def test_explicit_font_path_and_family_name():
     by_path = api.write("你好", font=FONT, seed=1, **FAST)
     assert by_path.font == os.path.abspath(FONT)
     assert by_path.settings["font_auto"] is False
-    by_name = api.write("你好", font="BoLeHuaiShuti", seed=1, **FAST)
+    by_name = api.write("你好", font="LXGW WenKai", seed=1, **FAST)
     assert by_name.font == os.path.abspath(FONT)
 
 
@@ -129,12 +128,12 @@ def test_missing_glyphs_are_reported():
 
 
 def test_missing_glyphs_fall_back_or_warn():
-    result = api.write("你好\U00030EDD", seed=1, **FAST)  # 𰻝 (biáng)
+    result = api.write("你好\U00020001", seed=1, **FAST)  # absent in the pinned font
     if result.settings["fallback_auto"]:
         assert result.settings["fallback_fonts"]
         assert "fallback_fonts" in result.warnings[0]
     else:
-        assert any("\U00030EDD" in w for w in result.warnings)
+        assert any("\U00020001" in w for w in result.warnings)
 
 
 def test_persona_changes_the_writer():

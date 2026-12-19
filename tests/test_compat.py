@@ -12,8 +12,7 @@ from tests.util import *
 
 FONT_PATH = abs_path(
     "fonts",
-    "Bo Le Locust Tree Handwriting Pen Chinese Font-Simplified Chinese "
-    "Fonts.ttf")
+    "LXGWWenKai-Regular.ttf")
 SIZE = (64, 48)
 TEXT = "我能吞下玻璃而不伤身体。"
 

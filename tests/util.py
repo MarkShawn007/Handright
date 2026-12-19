@@ -40,7 +40,7 @@ def get_long_text() -> str:
 
 def get_default_font(size):
     return PIL.ImageFont.truetype(
-        font=abs_path("fonts/Bo Le Locust Tree Handwriting Pen Chinese Font-Simplified Chinese Fonts.ttf"),
+        font=abs_path("fonts/LXGWWenKai-Regular.ttf"),
         size=size,
     )
 

@@ -22,8 +22,7 @@ from handright.hand.cli import main
 from handright.hand.sheet import cell_box
 from tests.util import abs_path
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                         "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 TARGET = "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。"
 HANZI = "春眠不觉晓处闻啼鸟夜来风雨声花落知多少"
 ASYMMETRIC = "知啼晓"  # mirrored forms clearly differ from the font's

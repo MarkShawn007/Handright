@@ -10,8 +10,7 @@ import pytest
 from handright import api, cli
 from tests.util import abs_path
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 ROOT = os.path.dirname(abs_path())
 FAST = ["--dpi", "60", "--size", "A5"]
 

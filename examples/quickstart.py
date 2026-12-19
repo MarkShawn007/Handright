@@ -17,8 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from handright import write  # noqa: E402
 
 FONT = os.path.join(os.path.dirname(HERE), "tests", "fonts",
-                    "Bo Le Locust Tree Handwriting Pen Chinese "
-                    "Font-Simplified Chinese Fonts.ttf")
+                    "LXGWWenKai-Regular.ttf")
 
 
 def main():

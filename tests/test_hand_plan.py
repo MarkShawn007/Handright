@@ -277,8 +277,7 @@ def test_plannable_characters():
 
 
 # -- synthesis-aware plans ----------------------------------------------------
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                         "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 
 
 @pytest.fixture(scope="module")

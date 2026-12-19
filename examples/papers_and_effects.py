@@ -17,8 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from handright import effects, paper, write  # noqa: E402
 
 FONT = os.path.join(os.path.dirname(HERE), "tests", "fonts",
-                    "Bo Le Locust Tree Handwriting Pen Chinese "
-                    "Font-Simplified Chinese Fonts.ttf")
+                    "LXGWWenKai-Regular.ttf")
 STANZA = "那河畔的金柳，\n是夕阳中的新娘；\n波光里的艳影，\n在我的心头荡漾。"
 
 

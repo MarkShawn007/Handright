@@ -46,8 +46,11 @@ processing (`handright.effects`, `handright.hand`).
 
 ## Fonts
 
-No font is bundled in the Python package. The test suite uses the font in
-`tests/fonts/`, inherited from the upstream repository. Fonts fetched with
+No fonts are distributed with this branch or its packages. Tests and
+examples use [LXGW WenKai Regular](https://github.com/lxgw/LxgwWenKai/tree/f4cc16fa07f7d115135d203065e711d43c3076d3),
+copyright 2021–2026 LXGW and 2020 The Klee Project Authors. The test
+setup downloads the original font and [SIL OFL 1.1](https://github.com/lxgw/LxgwWenKai/blob/f4cc16fa07f7d115135d203065e711d43c3076d3/OFL.txt)
+to `tests/fonts/` and verifies both files. Fonts fetched with
 `handright fonts --fetch` are downloaded from their upstream GitHub projects
 under the SIL Open Font License 1.1 and keep that license.
 

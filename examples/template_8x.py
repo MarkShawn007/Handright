@@ -19,8 +19,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from handright import Template, handwrite  # noqa: E402
 
 FONT = os.path.join(os.path.dirname(HERE), "tests", "fonts",
-                    "Bo Le Locust Tree Handwriting Pen Chinese "
-                    "Font-Simplified Chinese Fonts.ttf")
+                    "LXGWWenKai-Regular.ttf")
 TEXT = "轻轻的我走了，正如我轻轻的来；我轻轻的招手，作别西天的云彩。"
 
 

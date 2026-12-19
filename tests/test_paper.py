@@ -31,8 +31,7 @@ def sheet(kind: str, size: str = "A4", seed=7, **kwargs) -> paper.Paper:
     return paper.make(kind, size, seed=seed, **kwargs)
 
 
-TEST_FONT = abs_path("fonts/Bo Le Locust Tree Handwriting Pen Chinese "
-                     "Font-Simplified Chinese Fonts.ttf")
+TEST_FONT = abs_path("fonts/LXGWWenKai-Regular.ttf")
 
 
 def captured_labels(monkeypatch):
@@ -366,16 +365,20 @@ def test_default_labels_never_touch_system_fonts(monkeypatch):
     assert b.geometry["fields"] is not None
 
 
-def test_labels_never_print_missing_glyphs(monkeypatch):
+def test_labels_never_print_missing_glyphs(monkeypatch, tmp_path):
     """A label font without U+00D7 gets "20x20=400", not a .notdef box."""
-    fonts = paper._LabelFonts(TEST_FONT)
+    from tests.test_fonts import synthetic_font
+    font = synthetic_font("班级姓名学号日期第页主题线索笔记总结0123456789x=. ", 20)
+    path = tmp_path / "labels.ttf"
+    path.write_bytes(font.font_bytes)
+    fonts = paper._LabelFonts(str(path))
     assert not fonts.has("×") and fonts.has("x") and fonts.has("班级")
     texts = captured_labels(monkeypatch)
     sh = paper.make("manuscript-400", "A5", dpi=100, seed=1,
-                    label_font=TEST_FONT)
+                    label_font=str(path))
     assert "20x20=400" in texts and "20×20=400" not in texts
     assert all(fonts.has(t) for t in texts)
-    assert sh.options["label_font"] == TEST_FONT.rsplit("/", 1)[-1]
+    assert sh.options["label_font"] == path.name
     texts.clear()
     none = paper.make("manuscript-400", "A5", dpi=100, seed=1,
                       label_font=False)

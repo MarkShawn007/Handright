@@ -24,8 +24,7 @@ from handright.hand import synth
 from handright.hand.profile import HandProfile
 from tests.util import abs_path, get_default_font
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                         "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 CELL = 256
 SLANT = 0.25  # the writer leans forward ...
 GROW = 2  # ... and uses a thicker pen than the font

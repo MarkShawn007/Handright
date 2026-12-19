@@ -20,8 +20,7 @@ from handright.hand import segment as seg
 from tests.test_hand_photos import SIZE, _glyph, _iou
 from tests.util import abs_path
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                         "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 TEXT = "今天放假是他们的作业"
 PUSHED = (3, 6, 8)  # 假, 们, 作: their 亻 written into 放, 他, 的
 

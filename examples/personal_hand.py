@@ -34,8 +34,7 @@ sys.path.insert(0, ROOT)
 from handright import write  # noqa: E402
 from handright.hand import HandProfile  # noqa: E402
 
-FONT = os.path.join(ROOT, "tests", "fonts", "Bo Le Locust Tree Handwriting Pen "
-                    "Chinese Font-Simplified Chinese Fonts.ttf")
+FONT = os.path.join(ROOT, "tests", "fonts", "LXGWWenKai-Regular.ttf")
 POEM = os.path.join(HERE, "texts", "再别康桥.txt")
 
 

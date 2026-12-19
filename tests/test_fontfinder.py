@@ -16,9 +16,8 @@ from handright import fontfinder
 from handright.fontfinder import FontInfo
 from tests.util import abs_path
 
-TEST_FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                              "Font-Simplified Chinese Fonts.ttf")
-TEST_FAMILY = "BoLeHuaiShuti"
+TEST_FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
+TEST_FAMILY = "LXGW WenKai"
 REAL_OS_FONT_DIRS = fontfinder._os_font_dirs
 
 
@@ -292,7 +291,7 @@ def test_env_font_directory(monkeypatch, tmp_path):
 def test_env_font_family_name(monkeypatch, tmp_path):
     directory = font_dir(tmp_path)
     use_dirs(monkeypatch, directory)
-    monkeypatch.setenv("HANDRIGHT_FONT", "bolehuaishuti")
+    monkeypatch.setenv("HANDRIGHT_FONT", "lxgwwenkai")
     assert fontfinder.default_font() == str(directory / "handwriting.ttf")
 
 
@@ -311,16 +310,16 @@ def test_find_font(monkeypatch, tmp_path):
     directory = font_dir(tmp_path)
     use_dirs(monkeypatch, directory)
     path = str(directory / "handwriting.ttf")
-    assert fontfinder.find_font("BoLeHuaiShuti").path == path
-    assert fontfinder.find_font("bole huaishuti regular").path == path
-    assert fontfinder.find_font("huaishu").path == path
+    assert fontfinder.find_font("LXGW WenKai").path == path
+    assert fontfinder.find_font("lxgw wenkai regular").path == path
+    assert fontfinder.find_font("wenkai").path == path
     assert fontfinder.find_font(TEST_FONT).name == TEST_FAMILY
     broken = tmp_path / "broken.ttf"
     broken.write_bytes(b"\0" * 100)
     with pytest.raises(handright.Error, match="not a readable font"):
         fontfinder.find_font(str(broken))
     with pytest.raises(handright.Error, match="fetch"):
-        fontfinder.find_font("lxgw-wenkai")
+        fontfinder.find_font("ma-shan-zheng")
     with pytest.raises(handright.Error):
         fontfinder.find_font("no such font")
 
@@ -382,7 +381,7 @@ def test_rank_fonts():
     ("Bradley Hand", "", 3),
     ("Snell Roundhand", "", 3),
     ("Nanum Pen Script", "", 3),
-    (TEST_FAMILY, "", 3),
+    ("BoLeHuaiShuti", "", 3),
     ("Wawati SC", "", 3),
     ("", "/x/方正硬笔行书.ttf", 3),
     ("LXGW WenKai", "", 2),

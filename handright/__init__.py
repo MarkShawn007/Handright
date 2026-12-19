@@ -23,7 +23,7 @@ from handright._exceptions import (BackgroundTooLargeError, Error, LayoutError,
 from handright._template import Feature, Template
 from handright.api import WriteResult, doctor, options, write, write_files
 
-__version__ = "9.0.0.dev0"
+__version__ = "9.0.0.dev1"
 
 __all__ = (
     "handwrite",

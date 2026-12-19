@@ -199,7 +199,7 @@ def test_marks_follow_procedural_punctuation():
         assert 0.5 * SIZE < g.scale < SIZE, g
         assert 0.2 < g.stretch < 1.0, g
     for t in (make(procedural_punctuation=False),
-              make(120, 160, vertical=True)):
+              make(120, 160, vertical=True, font=synthetic_font(text, SIZE))):
         glyphs = placements(text, t)
         assert not any(g.flags & MARK for g in glyphs)
         assert written(glyphs) == visible(text)
@@ -542,8 +542,10 @@ def test_tightness_is_monotonic():
 
 
 def test_tightness_changes_line_count():
-    loose = drafts(CJK_TEXT[:400], make(160, 2000, tightness=0.0))
-    tight = drafts(CJK_TEXT[:400], make(160, 2000, tightness=1.0))
+    # Narrow glyphs leave space for the two pitches to differ.
+    text = ("一二三十日月山水人小中" * 40)[:400]
+    loose = drafts(text, make(160, 2000, tightness=0.0))
+    tight = drafts(text, make(160, 2000, tightness=1.0))
     assert len(split_lines(loose[0].glyphs)) > len(split_lines(
         tight[0].glyphs))
 
@@ -658,7 +660,8 @@ def test_vertical_rotates_latin_words():
 
 
 def test_vertical_without_presentation_forms():
-    glyphs = placements("春，眠（觉）", make(120, 160, vertical=True))
+    font = synthetic_font("春，眠（觉）", SIZE)
+    glyphs = placements("春，眠（觉）", make(120, 160, vertical=True, font=font))
     chars = "".join(g.char for g in glyphs)
     assert chars == "春，眠（觉）"  # the test font has no vertical forms
     rotations = {g.char: g.rotation for g in glyphs}
@@ -715,7 +718,8 @@ def test_fallback_fonts_fill_missing_chars():
 
 
 def test_fallback_fonts_reverse():
-    t = make(300, 100, fallback_fonts=[latin_font(SIZE)])
+    t = make(300, 100, font=synthetic_font("中文", SIZE),
+             fallback_fonts=[latin_font(SIZE)])
     with warnings.catch_warnings():
         warnings.simplefilter("error", MissingGlyphWarning)
         glyphs = placements("中文©", t)

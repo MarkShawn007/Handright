@@ -745,8 +745,7 @@ def real_page():
     """An A5 lined page at 300 dpi in blue-black ballpoint (api.write)."""
     from handright import api
     from tests.util import abs_path
-    font = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                    "Font-Simplified Chinese Fonts.ttf")
+    font = abs_path("fonts", "LXGWWenKai-Regular.ttf")
     cap = _Capture()
     text = ("上周五的数学作业我没有按时交上来，这件事是我的错。那天放学以后我先"
             "去打了一会儿篮球，回家吃完饭又看了半个小时的电视，等到真正坐下来"
@@ -995,8 +994,7 @@ def test_augraphy_is_deterministic_and_leaves_the_folder_alone(
     kw = dict(paper="lined", size="A5", dpi=80, seed=4, effect="scan",
               effect_options=opts)
     from tests.util import abs_path
-    font = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                    "Font-Simplified Chinese Fonts.ttf")
+    font = abs_path("fonts", "LXGWWenKai-Regular.ttf")
     text = "\f".join(["床前明月光，疑是地上霜。举头望明月，低头思故乡。"] * 3)
     one = api.write(text, font=font, jobs=1, **kw)
     again = api.write(text, font=font, jobs=1, **kw)

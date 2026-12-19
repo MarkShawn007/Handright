@@ -16,8 +16,7 @@ from handright.hand.ingest import (analyse_cell, dropout, flat_field,
 from handright.hand.sheet import cell_box, make_sheet, save_sheets
 from tests.util import abs_path
 
-FONT = abs_path("fonts", "Bo Le Locust Tree Handwriting Pen Chinese "
-                         "Font-Simplified Chinese Fonts.ttf")
+FONT = abs_path("fonts", "LXGWWenKai-Regular.ttf")
 CHARS = "永和九年岁在癸丑暮春之初会于稽山阴兰亭修禊事也群贤毕至少长咸集"
 RED = (242, 167, 167)
 # Thin strokes resampled twice give IoU ~0.45-0.8 for the right glyph and
