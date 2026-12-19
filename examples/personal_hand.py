@@ -7,7 +7,7 @@ A real profile is filled from photos of the user's own handwriting
 (``handright hand sheet`` + ``hand ingest``, or ``hand segment`` +
 ``hand label``; see docs/tutorial.md). To keep this example runnable and
 free of anyone's private handwriting, it fills a profile with 300 common
-characters drawn from the font shipped with the test suite, as if a
+characters drawn from the font fetched by scripts/fetch_test_font.py, as if a
 "stand-in writer" had written them on a practice sheet, each one a little
 off-centre and tilted like a real sample. Then it writes 再别康桥: characters
 in the profile come from the samples, characters missing from it are

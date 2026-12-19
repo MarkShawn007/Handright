@@ -3,9 +3,9 @@
 
     python examples/gallery.py [OUT_DIR]
 
-Uses the font shipped with the test suite and 徐志摩's 再别康桥 (public
-domain), so anyone can reproduce the images exactly (same seeds, same
-pages). OUT_DIR defaults to docs/images. The personal-handwriting image
+Uses the font fetched by scripts/fetch_test_font.py and 徐志摩's 再别康桥 (public
+domain). Use the same dependency versions for pixel-level comparisons.
+OUT_DIR defaults to docs/images. The personal-handwriting image
 uses a "stand-in writer" built from the same font (see personal_hand.py)
 and needs a standard Chinese font installed as the synthesis reference.
 """
@@ -23,7 +23,6 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 from handright import Template, handwrite, write  # noqa: E402
-from handright.hand import HandProfile  # noqa: E402
 import personal_hand  # noqa: E402
 
 FONT = personal_hand.FONT
