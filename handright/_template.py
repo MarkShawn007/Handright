@@ -109,6 +109,12 @@ _FIELDS = (
                                 "drives every knob coherently"),
     _Field("fatigue", None, True, "speed gained over a long text "
                                   "(0..0.2)"),
+    _Field("strikethrough_probability", 0.0,
+           doc="8.7 probability of inserting a crossed-out CJK character"),
+    _Field("strikethrough_width", None, doc="8.7 diagonal line width (px)"),
+    _Field("strikethrough_width_sigma", None, doc="line width jitter (px)"),
+    _Field("strikethrough_length_sigma", None, doc="line length jitter (px)"),
+    _Field("strikethrough_angle_sigma", 2.0, doc="line angle jitter (degrees)"),
     _Field("typo_rate", 0.0, doc="legacy: chance per char of a crossed-out "
                                  "slip (sets correction_rate)"),
     _Field("correction_rate", None, True, "crossed-out slips, carets and "
@@ -202,6 +208,8 @@ class Template(object):
         perturb_stretch_sigma, perturb_thickness_sigma, stroke_width,
         ink_depth_sigma, baseline_drift_sigma, line_tilt_sigma,
         left_margin_sigma, speed, fatigue, typo_rate, correction_rate,
+        strikethrough_probability, strikethrough_width, strikethrough_width_sigma,
+        strikethrough_angle_sigma, strikethrough_length_sigma,
         char_gap, word_gap, hand_habits,
         grid_fill, grid_offset_sigma, pen, pen_width,
         procedural_punctuation, punctuation_locale, align, blend, dpi, hand,
@@ -259,21 +267,27 @@ class Template(object):
                 raise ValueError("supersample must be within 1..4")
         elif name == "features":
             value = frozenset(value or ())
-        elif name in ("perturb_stretch_sigma", "perturb_thickness_sigma",
-                      "stroke_width"):
+        elif name.startswith("strikethrough_") and value is None:
+            if name in ("strikethrough_probability", "strikethrough_angle_sigma"):
+                raise ValueError("{} must be a number".format(name))
+        elif (name.startswith("strikethrough_")
+              or name in ("perturb_stretch_sigma", "perturb_thickness_sigma",
+                          "stroke_width", "typo_rate")
+              or name == "ink_depth_sigma" and value is not None):
             if (isinstance(value, bool) or not isinstance(value, (int, float))
                     or not math.isfinite(value)):
                 raise ValueError("{} must be a finite number".format(name))
             if name == "stroke_width":
                 if abs(value) > 32:
                     raise ValueError("stroke_width must be within -32..32 px")
+            elif name in ("typo_rate", "strikethrough_probability"):
+                if not 0 <= value <= 1:
+                    raise ValueError("{} must be within 0..1".format(name))
             elif value < 0:
                 raise ValueError("{} must not be negative".format(name))
         elif (field.styled and value is not None and value < 0
               and name not in ("tightness", "speed")):
             raise ValueError("{} must not be negative".format(name))
-        elif name == "typo_rate" and value < 0:
-            raise ValueError("typo_rate must not be negative")
         elif name in ("tightness", "speed") and value is not None \
                 and not 0 <= value <= 1:
             raise ValueError("{} must be within 0..1".format(name))
@@ -374,8 +388,12 @@ class Template(object):
             if value is None:
                 return self._space_width()
             return value
-        if name == "correction_rate" and value is None and raw["typo_rate"]:
-            return raw["typo_rate"] * 1000.0
+        if name.startswith("strikethrough_") and value is None:
+            return self._font_size() / 32.0
+        if name == "correction_rate" and value is None:
+            probability = raw["strikethrough_probability"] or raw["typo_rate"]
+            if probability:
+                return probability * 1000.0
         if _FIELD_MAP[name].styled and value is None:
             return _styles.resolve(raw["style"], name, self._font_size())
         return value

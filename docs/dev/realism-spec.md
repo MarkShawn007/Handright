@@ -1593,6 +1593,12 @@ Thin black form labels (1–2 px strokes at 300 dpi) scan at about sRGB 10–40,
 - A geometric zigzag, or one wider than the pen, is physically wrong.
 - Rare homophones that no native writer would pick give it away.
 
+The 8.7 `strikethrough_probability` switch uses the per-character
+`typo_rate` route on horizontal CJK text and draws an antialiased diagonal
+with jitter in pixel lengths, pixel width and degrees. Slip selection uses
+the correction stream, a bounded candidate search and the existing fit
+check. A zero setting leaves the v9 correction policy in effect.
+
 ### FX6 — Hand smear (pencil and gel only)
 
 **Tell fixed:** Pencil homework shows graphite haze dragged by the writing hand; occasionally gel ink smears.

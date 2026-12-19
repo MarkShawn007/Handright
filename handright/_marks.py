@@ -356,16 +356,16 @@ def _crop(coverage: np.ndarray, depth: np.ndarray, x0: int, y0: int
 def merge(*layers: Layers) -> Layers:
     """Union several ``(coverage, depth, x0, y0)`` results into one (an
     empty 1 x 1 patch at the origin when there are none)."""
-    layers = [l for l in layers if l is not None]
+    layers = [layer for layer in layers if layer is not None]
     if not layers:
         return (np.zeros((1, 1), np.float32), np.zeros((1, 1), np.float32),
                 0, 0)
     if len(layers) == 1:
         return layers[0]
-    x0 = min(l[2] for l in layers)
-    y0 = min(l[3] for l in layers)
-    x1 = max(l[2] + l[0].shape[1] for l in layers)
-    y1 = max(l[3] + l[0].shape[0] for l in layers)
+    x0 = min(layer[2] for layer in layers)
+    y0 = min(layer[3] for layer in layers)
+    x1 = max(layer[2] + layer[0].shape[1] for layer in layers)
+    y1 = max(layer[3] + layer[0].shape[0] for layer in layers)
     cov = np.zeros((y1 - y0, x1 - x0), np.float32)
     dep = np.zeros_like(cov)
     for c, q, x, y in layers:

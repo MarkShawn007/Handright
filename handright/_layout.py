@@ -412,7 +412,6 @@ class _Layouter(object):
         line = 0
         offset = 0.0  # accumulated paragraph spacing
         ls = tpl.line_spacing
-        placed_any = False
         page = _PageState(self, ctx)
         while cursor.pos < len(self.tokens):
             if tpl.vertical:
@@ -429,8 +428,7 @@ class _Layouter(object):
                 lo, hi = float(tpl.left_margin), float(width
                                                        - tpl.right_margin)
             result = self._fill_line(ctx, cursor, out, page, line, ruling, lo,
-                                     hi, force=not placed_any)
-            placed_any = True
+                                     hi)
             line += 1
             if result == "paragraph":
                 offset += tpl.paragraph_spacing
@@ -441,7 +439,7 @@ class _Layouter(object):
     # -- lines ------------------------------------------------------------
     def _fill_line(self, ctx: _Context, cursor: _Cursor,
                    out: List[Placement], page: "_PageState", index: int,
-                   ruling: float, lo: float, hi: float, force: bool) -> str:
+                   ruling: float, lo: float, hi: float) -> str:
         """Fill one line. Returns "wrap", "paragraph", "page" or "end"."""
         tpl = ctx.tpl
         tokens = self.tokens
@@ -537,7 +535,6 @@ class _Layouter(object):
                     line.add(item)
                     line.add(second)
                     cursor.pos += 2
-                    force = False
                     continue
                 if not line.fits(item):
                     if not line.items:
@@ -575,7 +572,6 @@ class _Layouter(object):
                 if item.kind in (_COMMA, _STOP, _CLOSE) or self.rng.random() \
                         < 1.0 / 6.0:
                     self._clause(text)
-                force = False
                 continue
             # WORD
             letters = self._word_items(ctx, token.text)
@@ -606,7 +602,6 @@ class _Layouter(object):
             if cursor.sub + placed >= len(letters):
                 cursor.sub = 0
                 cursor.pos += 1
-                force = False
                 continue
             cursor.sub += placed
             cursor.fresh_line = True
@@ -829,9 +824,9 @@ class _Layouter(object):
             item.rotation = w.rotation + rot
         ink = s.ink.step(self.rng, 0.05)
         ramp = min(1.0, 0.8 + 0.02 * s.glyphs)
+        log_depth = ink + self.gauss(0.0, tpl.ink_depth_sigma)
         item.density = float(np.clip(
-            math.exp(ink + self.gauss(0.0, tpl.ink_depth_sigma))
-            * ramp * (1.0 - 0.1 * dv), 0.3, 1.6))
+            math.exp(min(log_depth, 10.0)) * ramp * (1.0 - 0.1 * dv), 0.3, 1.6))
         s.glyphs += 1
         s.n_eff += 1.0
         item.sx = size
@@ -964,8 +959,10 @@ class _Layouter(object):
         return self._make_item(ctx, font, char, kind, flags, width)
 
     def _typo_item(self, ctx: _Context, correct: str) -> Optional[_Item]:
+        if not self.typo_pool:
+            return None
         for _ in range(4):
-            wrong = self.typo_pool[int(self.rng.integers(len(self.typo_pool)))]
+            wrong = self.typo_pool[int(self.crng.integers(len(self.typo_pool)))]
             if wrong != correct:
                 return self._char_item(ctx, wrong, flags=STRUCK)
         return None
@@ -983,7 +980,8 @@ class _Layouter(object):
         rate = tpl.correction_rate
         # the legacy typo_rate is a plain chance per character, without the
         # spacing rules that keep the new correction_rate believable
-        legacy = tpl.typo_rate > 0
+        probability = tpl.strikethrough_probability or tpl.typo_rate
+        legacy = probability > 0
         if (rate <= 0 or item.kind != _CJK or item.metrics.empty
                 or tpl.vertical):
             return False
@@ -992,7 +990,7 @@ class _Layouter(object):
                 or self.page_corrections >= ctx.knob("correction_cap")):
             return False
         r = self.crng
-        chance = (tpl.typo_rate if legacy else rate / 1000.0 * max(
+        chance = (probability if legacy else rate / 1000.0 * max(
             1.0 + 4.0 * item.mess_dv, 0.2))
         if r.random() >= chance:
             return False

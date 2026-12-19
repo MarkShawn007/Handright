@@ -391,6 +391,19 @@ def _strike(alpha: np.ndarray, depth: np.ndarray, x: int, y: int,
     if ys.size == 0:
         return alpha, depth, x, y
     box = (x + xs.min(), y + ys.min(), x + xs.max() + 1, y + ys.max() + 1)
+    tpl = ctx.tpl
+    if _marks is not None and tpl.strikethrough_probability:
+        # The 8.7 diagonal uses page pixels and degrees, not pen millimetres.
+        size = tpl.font_size
+        length = rng.normal(size * math.sqrt(2), tpl.strikethrough_length_sigma)
+        angle = math.radians(rng.normal(45, tpl.strikethrough_angle_sigma))
+        width = rng.normal(tpl.strikethrough_width, tpl.strikethrough_width_sigma)
+        radius = min(max(length, 1.0), 2 * size) * 5 / 14
+        center = (np.array(box[:2]) + box[2:]) / 2
+        offset = radius * np.array([math.cos(angle), math.sin(angle)])
+        stroke = _marks.pen_path([center - offset, center + offset],
+                                 min(max(width, 1.0), size) / 2)
+        return _merge(alpha, depth, x, y, *stroke)
     if _marks is not None:
         if scribble:
             kind = "scribble"
