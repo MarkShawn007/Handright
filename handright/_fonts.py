@@ -12,7 +12,7 @@ import hashlib
 import io
 import os
 import threading
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 import PIL.Image
@@ -229,6 +229,26 @@ def rasterize(font: FreeTypeFont, char: str, stroke_radius: int = 0
         (pad - left, pad - top), char, font=font, fill=255, anchor="ls")
     return bitmap_from_image(char, image, left - pad, top - pad, advance,
                              stroke_radius)
+
+
+def vary_radius(bitmap: GlyphBitmap, radii: Sequence[int]) -> GlyphBitmap:
+    """Thicken individual strokes without changing the cached source."""
+    parts = []
+    for comp, radius in zip(bitmap.components, radii):
+        if not radius:
+            parts.append(comp)
+            continue
+        radius = int(radius)
+        pad = max(0, radius)
+        mask = PIL.Image.fromarray(np.pad(comp.mask, pad))
+        op = (PIL.ImageFilter.MaxFilter if radius > 0
+              else PIL.ImageFilter.MinFilter)
+        changed = mask.filter(op(2 * abs(radius) + 1))
+        if changed.getbbox():
+            comp = comp._replace(mask=np.asarray(changed), x0=comp.x0 - pad,
+                                 y0=comp.y0 - pad)
+        parts.append(comp)
+    return bitmap._replace(components=tuple(parts), cache={})
 
 
 def bitmap_from_image(char: str, image: PIL.Image.Image, x: float, y: float,

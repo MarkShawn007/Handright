@@ -375,6 +375,16 @@ These are smaller than the 8.x values (1/64–1/24 fs) because the components ar
 - Too much curvature on 撇 gives a banana shape.
 - σ_L above 0.1 swaps length-coded identities such as 土/士.
 
+#### 8.3 controls on connected strokes
+
+The opt-in `perturb_stretch_sigma` composes an axial scale around the
+component centre with GT2, using its coverage-weighted principal direction
+and the GT3 length bounds. `perturb_thickness_sigma` varies the added
+radius in output pixels before pen shading. The random increment is
+limited to a quarter em and 8 px, with a floor at the original outline
+for nonnegative `stroke_width`. Both default to zero and consume no
+draws when off. Connected strokes can include several pen movements.
+
 ### GT4 — Joint behaviour: 出头, contact, gaps, open enclosures
 
 **Tell fixed:** In a font every T-joint touches exactly and every 口/日/国 is perfectly closed. Repeats of a real character differ most visibly at their joints.

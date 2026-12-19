@@ -15,7 +15,7 @@ cached, so per-occurrence rendering only samples precomputed fields.
   writer model only adds the residual on top of what the font already does.
 """
 import math
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 import numpy as np
 import PIL.Image
@@ -129,6 +129,22 @@ def _zhang_suen(mask: np.ndarray) -> np.ndarray:  # pragma: no cover
                 img[1:-1, 1:-1][kill] = 0
                 changed = True
     return img[1:-1, 1:-1].astype(bool)
+
+
+def principal_angles(bitmap: _fonts.GlyphBitmap) -> Tuple[float, ...]:
+    """Principal axis of each connected stroke, weighted by ink coverage."""
+    if "angles" not in bitmap.cache:
+        angles = []
+        for comp in bitmap.components:
+            y, x = np.nonzero(comp.mask)
+            weights = comp.mask[y, x].astype(float)
+            x = x - np.average(x, weights=weights)
+            y = y - np.average(y, weights=weights)
+            xy = weights @ (x * y)
+            diff = weights @ (x * x - y * y)
+            angles.append(0.5 * math.atan2(2 * xy, diff))
+        bitmap.cache["angles"] = tuple(angles)
+    return bitmap.cache["angles"]
 
 
 def pen_fields(bitmap: _fonts.GlyphBitmap, band: int

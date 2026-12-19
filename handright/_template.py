@@ -1,8 +1,9 @@
 # coding: utf-8
 import copy
+import math
 import os
 import warnings
-from typing import Any, Dict, Iterable, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, Optional, Set, Tuple
 
 import PIL.Image
 import PIL.ImageColor
@@ -94,6 +95,10 @@ _FIELDS = (
     _Field("slant", 0.0, doc="writing slant, shear factor (0.1 ≈ 6°)"),
     _Field("slant_sigma", None, True, "slant jitter per char"),
     _Field("warp_sigma", None, True, "elastic glyph bending (px)"),
+    _Field("perturb_stretch_sigma", 0.0,
+           doc="relative jitter along the principal axis of each stroke"),
+    _Field("perturb_thickness_sigma", 0.0,
+           doc="stroke radius jitter in px around stroke_width"),
     _Field("stroke_width", 0.0, doc="thicken (>0) or thin (<0) strokes, px"),
     _Field("ink_depth_sigma", None, True, "ink density jitter per stroke"),
     _Field("baseline_drift_sigma", None, True,
@@ -194,7 +199,8 @@ class Template(object):
         vertical, grid_cell, tightness, letter_spacing, space_width,
         paragraph_spacing,
         paragraph_indent, char_rotation_sigma, slant, slant_sigma, warp_sigma,
-        stroke_width, ink_depth_sigma, baseline_drift_sigma, line_tilt_sigma,
+        perturb_stretch_sigma, perturb_thickness_sigma, stroke_width,
+        ink_depth_sigma, baseline_drift_sigma, line_tilt_sigma,
         left_margin_sigma, speed, fatigue, typo_rate, correction_rate,
         char_gap, word_gap, hand_habits,
         grid_fill, grid_offset_sigma, pen, pen_width,
@@ -253,6 +259,16 @@ class Template(object):
                 raise ValueError("supersample must be within 1..4")
         elif name == "features":
             value = frozenset(value or ())
+        elif name in ("perturb_stretch_sigma", "perturb_thickness_sigma",
+                      "stroke_width"):
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                raise ValueError("{} must be a finite number".format(name))
+            if name == "stroke_width":
+                if abs(value) > 32:
+                    raise ValueError("stroke_width must be within -32..32 px")
+            elif value < 0:
+                raise ValueError("{} must not be negative".format(name))
         elif (field.styled and value is not None and value < 0
               and name not in ("tightness", "speed")):
             raise ValueError("{} must not be negative".format(name))

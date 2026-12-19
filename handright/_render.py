@@ -245,6 +245,8 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
     group_draw = _normal(rng, habit, (n_groups, 4))
     own_draw = _normal(rng, habit, (len(comps), 4))
     norm = 1.0 / math.sqrt(0.75 ** 2 + 0.25 ** 2)
+    angles = (_analysis.principal_angles(bitmap)
+              if tpl.perturb_stretch_sigma else ())
     locals_ = []
     densities = []
     for i, comp in enumerate(comps):
@@ -266,6 +268,14 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
         px, py = pivots[g] if sizes[g] > 1 else (comp.cx, comp.cy)
         local = (_glyph.translate(dx, dy) @ _glyph.rotate(theta, px, py)
                  @ _glyph.scale(grow, cx=px, cy=py))
+        if angles:
+            # GT3: length changes along the ink axis only. Keep it invertible.
+            delta = rng.normal(0.0, tpl.perturb_stretch_sigma)
+            factor = 1.0 + min(0.15, max(-0.15, delta))
+            cx, cy = comp.cx, comp.cy
+            local = (local @ _glyph.rotate(-angles[i], cx, cy)
+                     @ _glyph.scale(factor, 1.0, cx, cy)
+                     @ _glyph.rotate(angles[i], cx, cy))
         locals_.append(local)
         if ctx.branch_sigma > 0:
             densities.append(float(np.clip(math.exp(
@@ -281,6 +291,12 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
         if total > 0:
             warp = (warp * amplitude + quirks.warp * qa) / total
         amplitude = total
+    if tpl.perturb_thickness_sigma:
+        # The fixed stroke_width is already included in the source bitmap.
+        jitter = rng.normal(0.0, tpl.perturb_thickness_sigma, len(comps))
+        radii = np.clip(jitter, -max(tpl.stroke_width, 0),
+                        min(8, tpl.font_size / 4))
+        bitmap = _fonts.vary_radius(bitmap, np.rint(radii * ss).astype(int))
     shader = None
     if ctx.pen is not None and not hand:
         cal = ctx.calibration(p.font)
