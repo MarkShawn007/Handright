@@ -291,6 +291,24 @@ def _page_dpi(image: PIL.Image.Image, dpi: Optional[float]
     return (x if x > 0 else 300.0), (y if y > 0 else 300.0)
 
 
+def _write_pdf(images: Images, stream: BinaryIO, dpi: Optional[float],
+               quality: int = QUALITY, title: str = "",
+               author: Optional[str] = None) -> None:
+    from handright import __version__
+
+    pdf = _PdfWriter(stream)
+    if isinstance(images, PIL.Image.Image):
+        images = [images]
+    for image in images:
+        pdf.add_page(_prepare(image, "PDF"), _page_dpi(image, dpi), quality)
+    if not pdf.pages:
+        raise ValueError("no pages to save")
+    info = {"Title": title, "Creator": "Handright {}".format(__version__)}
+    if author is not None:
+        info["Author"] = author
+    pdf.close(info)
+
+
 def save_pdf(images: Images, path: PathLike, dpi: Optional[float] = 300,
              title: Optional[str] = None, author: Optional[str] = None,
              *, quality: int = QUALITY) -> str:
@@ -302,30 +320,15 @@ def save_pdf(images: Images, path: PathLike, dpi: Optional[float] = 300,
     any iterable: the PDF is written in one pass, holding one page in memory
     at a time. The file is written atomically.
     """
-    from handright import __version__
-
-    if isinstance(images, PIL.Image.Image):
-        images = [images]
     path = os.fspath(path)
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    info = {
-        "Title": (title if title is not None
-                  else os.path.splitext(os.path.basename(path))[0]),
-        "Creator": "Handright {}".format(__version__),
-    }
-    if author is not None:
-        info["Author"] = author
+    if title is None:
+        title = os.path.splitext(os.path.basename(path))[0]
     fd, tmp = _mkstemp(directory, ".handright-", ".pdf.part")
     try:
         with os.fdopen(fd, "wb") as f:
-            pdf = _PdfWriter(f)
-            for image in images:
-                pdf.add_page(_prepare(image, "PDF"), _page_dpi(image, dpi),
-                             quality)
-            if not pdf.pages:
-                raise ValueError("no pages to save")
-            pdf.close(info)
+            _write_pdf(images, f, dpi, quality, title, author)
         os.replace(tmp, path)
     except BaseException:
         try:

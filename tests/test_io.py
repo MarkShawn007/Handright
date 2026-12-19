@@ -50,6 +50,25 @@ def pdf_text(value) -> str:
     return str(value)
 
 
+def test_legacy_pdf_stream_and_atomic_file(tmp_path):
+    tpl = Template(background=PIL.Image.new("RGBA", (192, 96), "white"),
+                   font=get_default_font(28), line_spacing=42)
+    text = "明月 A1。\f江水 B2！"
+    stream = handwrite(text, tpl, 42, map, True)
+    assert stream.tell() == 0 and stream.read(5) == b"%PDF-"
+    assert stream.getvalue().count(b"/Type /Page ") == 2
+    path = tmp_path / "中文 路径" / "手写.pdf"
+    assert handwrite(text, tpl, seed=42, export_pdf=True, save_to_file=True,
+                     file_path=path) is None
+    pages, _, _ = pdf_pages(str(path))
+    assert len(pages) == 2
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match="no pages"):
+        handwrite("", tpl, 42, map, True, True, path)
+    assert path.read_bytes() == original
+    assert list(path.parent.iterdir()) == [path]
+
+
 def test_save_images_directory(tmp_path):
     out = tmp_path / "pages"
     paths = save_images([page(n=i) for i in range(3)], out)
