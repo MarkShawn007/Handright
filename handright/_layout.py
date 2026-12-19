@@ -685,9 +685,7 @@ class _Layouter(object):
             item.sx *= 0.85
             item.sy *= 0.85
             item.extent = min(item.extent, 0.3 * h)
-            if line.u + item.extent <= limit:
-                return True
-            return False
+            return line.u + line.gap(item) + item.extent <= limit
         # squeeze: more willing before a widow or a forbidden line start
         rest = 0
         nxt = None
@@ -1496,6 +1494,10 @@ class _Line(object):
                     # keep the mark where the font puts it inside its box
                     ratio = min(1.0, item.extent / max(m.advance * sx, 1e-6))
                     x = u + m.ink_left * sx * ratio - m.ink_left * sx
+                    # After a Latin word we cannot carry its last letter.
+                    if item.char in tpl.end_chars:
+                        right = (m.ink_left + m.ink_width) * sx
+                        x = min(x, tpl.size[0] - right - 0.12 * h)
                 cal = info.cal
                 if cal is not None and ctx.paper == "blank":
                     center = bottom - 0.5 * h

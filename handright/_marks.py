@@ -1056,11 +1056,14 @@ def _onto_ink(pts: np.ndarray, ink, box, hw: float,
         return avoid is None or abs(_y_at(avoid, centre[0])
                                     - _y_at(q, centre[0])) >= gap
 
-    col = np.floor(np.interp(u, arc, pts[:, 0])).astype(int) - ix
-    row = np.floor(np.interp(u, arc, pts[:, 1])).astype(int) - iy
-    ok = ((col >= 0) & (col < cov.shape[1]) & (row >= 0)
-          & (row < cov.shape[0]))
-    if int((cov[row[ok], col[ok]] >= 0.5).sum()) >= need:
+    def crosses(path: np.ndarray) -> bool:
+        col = np.floor(np.interp(u, arc, path[:, 0])).astype(int) - ix
+        row = np.floor(np.interp(u, arc, path[:, 1])).astype(int) - iy
+        ok = ((col >= 0) & (col < cov.shape[1]) & (row >= 0)
+              & (row < cov.shape[0]))
+        return int((cov[row[ok], col[ok]] >= 0.5).sum()) >= need
+
+    if crosses(pts):
         return pts
     bx0, _, bx1, _ = box
     c0 = max(int(math.floor(bx0 + 0.2 * (bx1 - bx0))) - ix, 0)
@@ -1078,7 +1081,7 @@ def _onto_ink(pts: np.ndarray, ink, box, hw: float,
                  else 12.0, centre)
     for k in np.argsort(np.abs(py - line_y), kind="stable")[:400]:
         q = q0 + (0.0, py[k] - _y_at(q0, px[k]))
-        if apart(q):
+        if apart(q) and crosses(q):
             return q
     return pts
 
