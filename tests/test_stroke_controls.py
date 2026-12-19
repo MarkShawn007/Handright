@@ -26,10 +26,10 @@ def test_defaults_and_legacy_setters():
                                           stroke_width=0))
 
 
-@pytest.mark.parametrize("pen", ["font", "ballpoint"])
+@pytest.mark.parametrize("pen", ["font", "ballpoint", "gel", "fountain", "pencil"])
 @pytest.mark.parametrize("option,value", [
     ("perturb_stretch_sigma", 0.09), ("perturb_thickness_sigma", 1.5),
-    ("stroke_width", 1), ("stroke_width", -0.5),
+    ("stroke_width", 1), ("stroke_width", 0.5), ("stroke_width", -0.5),
 ])
 def test_stroke_controls_are_reproducible(pen, option, value):
     before = render(pen=pen)

@@ -113,6 +113,15 @@ class _Context(object):
             self._cal[font] = _analysis.calibrate(self.states[font], self.ss)
         return self._cal[font]
 
+    def source_radius(self, font: int) -> int:
+        radius = self.adjust[font][0]
+        if (self.tpl.stroke_width and self.pen is not None
+                and not isinstance(self.states[font], _fonts.HandState)
+                and self.calibration(font) is not None):
+            # RC3 adds width after inking, keeping the skeleton unchanged.
+            radius -= round(self.tpl.stroke_width * self.ss)
+        return radius
+
     def ink_height(self, p: Placement) -> float:
         """CJK ink height (page px) of the line glyph ``p`` was written in,
         at its own size: the font's calibrated height, else the layout's
@@ -156,7 +165,7 @@ def render_layers(draft: PageDraft, tpl, entropy: int
                 _accumulate(coverage, depth, cov, dep, x, y)
             continue
         bitmap = _fonts.glyph(ctx.states[p.font], p.char, ctx.ss,
-                              ctx.adjust[p.font][0], p.variant)
+                              ctx.source_radius(p.font), p.variant)
         if bitmap.empty:
             continue
         if p.flags & PARTIAL:
@@ -292,7 +301,6 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
             warp = (warp * amplitude + quirks.warp * qa) / total
         amplitude = total
     if tpl.perturb_thickness_sigma:
-        # The fixed stroke_width is already included in the source bitmap.
         jitter = rng.normal(0.0, tpl.perturb_thickness_sigma, len(comps))
         radii = np.clip(jitter, -max(tpl.stroke_width, 0),
                         min(8, tpl.font_size / 4))
@@ -301,8 +309,9 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
     if ctx.pen is not None and not hand:
         cal = ctx.calibration(p.font)
         if cal is not None:
-            hw_font = cal.hw * ss + ctx.adjust[p.font][0]
-            band = int(math.ceil(0.5 * hw_font + 2 * ss + 2))
+            hw_font = cal.hw * ss + ctx.source_radius(p.font)
+            offset = tpl.stroke_width * ss
+            band = math.ceil(0.5 * hw_font + 2 * ss + 2 + max(offset, 0))
             pen = ctx.pen
             fields = _analysis.pen_fields(bitmap, band)
             p_taper = min(ctx.taper_p * mess, 0.95)
@@ -312,7 +321,7 @@ def _draw(bitmap: _fonts.GlyphBitmap, p: Placement, ctx: _Context,
             shader = _glyph.PenShader(
                 fields, max(hw_font, 0.5),
                 pen.width / 2.0 * ss, pen.gamma, pen.mono, pen.edge * ss,
-                0.0, True, rng.standard_normal(
+                offset, True, rng.standard_normal(
                     (_PRESSURE_GRID, _PRESSURE_GRID)),
                 pen.pressure * math.sqrt(mess), tapers,
                 0.07 * cal.h * ss)

@@ -25,7 +25,7 @@ TEXT = "今天放假是他们的作业"
 PUSHED = (3, 6, 8)  # 假, 们, 作: their 亻 written into 放, 他, 的
 
 
-def _page(text=TEXT, pushed=PUSHED, gap=0.2, seed=2):
+def _page(text=TEXT, pushed=PUSHED, gap=0.2, seed=3):
     """One line of ``text``; the chars at ``pushed`` start inside the one
     before. Returns the page and every char's true box."""
     rng = np.random.default_rng(seed)
@@ -34,7 +34,8 @@ def _page(text=TEXT, pushed=PUSHED, gap=0.2, seed=2):
     for i, ch in enumerate(text):
         a, dx, dy = _glyph(ch, rng)
         if i in pushed:
-            x -= 0.36 * SIZE
+            # Overlap visible ink, independent of FreeType's side bearings.
+            x = truth[-1][2] - dx - 0.15 * SIZE
         x0, y0 = int(round(x + dx)), int(round(base + dy))
         h, w = a.shape
         ink[y0:y0 + h, x0:x0 + w] = np.maximum(ink[y0:y0 + h, x0:x0 + w], a)
