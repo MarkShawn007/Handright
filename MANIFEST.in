@@ -1,0 +1,5 @@
+include scripts/fetch_test_font.py scripts/sync_upstreams.py
+include tests/__init__.py tests/util.py
+recursive-include tests/texts *.txt
+recursive-include tests/backgrounds *.png *.jpeg *.jpg
+prune tests/fonts
